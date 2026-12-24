@@ -1,0 +1,7 @@
+Downloading artifacts:   0%|          | 0/7 [00:00<?, ?it/s]Downloading artifacts:  14%|█▍        | 1/7 [00:01<00:11,  1.94s/it]Downloading artifacts:  14%|█▍        | 1/7 [00:01<00:11,  1.94s/it]Downloading artifacts:  29%|██▊       | 2/7 [00:04<00:11,  2.37s/it]Downloading artifacts:  29%|██▊       | 2/7 [00:04<00:11,  2.37s/it]Downloading artifacts:  43%|████▎     | 3/7 [00:05<00:06,  1.59s/it]Downloading artifacts:  43%|████▎     | 3/7 [00:05<00:06,  1.59s/it]Downloading artifacts:  57%|█████▋    | 4/7 [00:05<00:04,  1.59s/it]Downloading artifacts:  71%|███████▏  | 5/7 [00:05<00:03,  1.59s/it]Downloading artifacts:  86%|████████▌ | 6/7 [00:05<00:01,  1.59s/it]Downloading artifacts: 100%|██████████| 7/7 [00:05<00:00,  1.59s/it]Downloading artifacts: 100%|██████████| 7/7 [00:05<00:00,  1.31it/s]
+294 rows · max |p_sklearn - p_onnx| = 9.06e-08 · same decision (threshold 0.500) : 100.0%
+OK: predictions match.
+API en ligne : [0.047590941190719604, 0.007236897945404053]
+ONNX local  : [0.047590941190719604, 0.007236897945404053]
+sklearn v9  : [0.04759094537921725, 0.007236898234426368]
+max |API - ONNX| = 0.0 ; max |API - sklearn| = 4.1884976459405365e-09

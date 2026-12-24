@@ -1,0 +1,814 @@
+﻿<Cube xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="4795b79e-9e55-48dd-8e53-a875d4fd82be" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+  <ID>XP Cube DW</ID>
+  <Name>XP Cube DW</Name>
+  <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+  <Annotations>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramLayout</Name>
+      <Value>
+        <dds xmlns="">
+          <diagram fontclsid="{0BE35203-8F91-11CE-9DE3-00AA004BB851}" mouseiconclsid="{0BE35204-8F91-11CE-9DE3-00AA004BB851}" defaultlayout="MSDDS.Rectilinear" defaultlineroute="MSDDS.Rectilinear" version="7" nextobject="42" scale="100" pagebreakanchorx="0" pagebreakanchory="0" pagebreaksizex="0" pagebreaksizey="0" scrollleft="-4152" scrolltop="-641" gridx="150" gridy="150" marginx="5000" marginy="5000" zoom="75" x="20151" y="11980" backcolor="16119285" defaultpersistence="2" PrintPageNumbersMode="3" PrintMarginTop="0" PrintMarginBottom="635" PrintMarginLeft="0" PrintMarginRight="0" marqueeselectionmode="0" mousepointer="0" snaptogrid="0" autotypeannotation="1" showscrollbars="0" viewpagebreaks="0" donotforceconnectorsbehindshapes="1" backpictureclsid="{00000000-0000-0000-0000-000000000000}">
+            <font>
+              <ddsxmlobjectstreamwrapper binary="010000009001b0300100065461686f6d61" />
+            </font>
+            <mouseicon>
+              <ddsxmlobjectstreamwrapper binary="6c74000000000000" />
+            </mouseicon>
+          </diagram>
+          <layoutmanager>
+            <ddsxmlobj />
+          </layoutmanager>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DimAnciennete" left="11360" top="5247" logicalid="21" controlid="1" masterid="0" hint1="0" hint2="0" width="3090" height="1947" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e0000120c00009b070000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DimAnciennete" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DimDeplacement" left="2863" top="10854" logicalid="22" controlid="2" masterid="0" hint1="0" hint2="0" width="3344" height="1588" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e0000100d000034060000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DimDeplacement" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DimNiveau" left="5735" top="0" logicalid="23" controlid="3" masterid="0" hint1="0" hint2="0" width="3000" height="1588" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e0000b80b000034060000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DimNiveau" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DimHeuresSup" left="-2915" top="7798" logicalid="24" controlid="4" masterid="0" hint1="0" hint2="0" width="3090" height="1588" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e0000120c000034060000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DimHeuresSup" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DimPoste" left="8607" top="10854" logicalid="25" controlid="5" masterid="0" hint1="0" hint2="0" width="3000" height="1947" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e0000b80b00009b070000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DimPoste" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="FactWorkforce" left="6780" top="3141" logicalid="26" controlid="6" masterid="0" hint1="0" hint2="0" width="3450" height="4466" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e00007a0d000072110000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_FactWorkforce" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="-125" top="6724" logicalid="27" controlid="7" masterid="0" hint1="0" hint2="0" width="7205" height="1718" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="3355443" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK__FactWorkf__Heure__5EBF139D]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="4" destid="6" sourceattachpoint="11" destattachpoint="22" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="175" y="8042" />
+              <point x="2842" y="8042" />
+              <point x="2842" y="7024" />
+              <point x="6780" y="7024" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="8608" top="7307" logicalid="28" controlid="8" masterid="0" hint1="0" hint2="0" width="1297" height="4047" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="3355443" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK__FactWorkf__Poste__5BE2A6F2]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="5" destid="6" sourceattachpoint="0" destattachpoint="9" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="9007" y="10854" />
+              <point x="9007" y="9654" />
+              <point x="9605" y="9654" />
+              <point x="9605" y="7607" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="9930" top="5271" logicalid="29" controlid="9" masterid="0" hint1="0" hint2="0" width="1730" height="953" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="3355443" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK__FactWorkf__Ancie__5CD6CB2B]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="1" destid="6" sourceattachpoint="10" destattachpoint="19" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="11360" y="5670" />
+              <point x="10795" y="5670" />
+              <point x="10795" y="5924" />
+              <point x="10230" y="5924" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="5236" top="7307" logicalid="30" controlid="10" masterid="0" hint1="0" hint2="0" width="2469" height="4047" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="3355443" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK__FactWorkf__Depla__5FB337D6]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="2" destid="6" sourceattachpoint="8" destattachpoint="1" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="5635" y="10854" />
+              <point x="5635" y="9654" />
+              <point x="7405" y="9654" />
+              <point x="7405" y="7607" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="6286" top="1089" logicalid="31" controlid="11" masterid="0" hint1="0" hint2="0" width="1419" height="2352" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="3355443" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK__FactWorkf__Nivea__5DCAEF64]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="3" destid="6" sourceattachpoint="3" destattachpoint="0" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="6685" y="1588" />
+              <point x="6685" y="2590" />
+              <point x="7405" y="2590" />
+              <point x="7405" y="3141" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DimJeu" left="12143" top="8010" logicalid="32" controlid="12" masterid="0" hint1="0" hint2="0" width="3000" height="1552" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e0000b80b000010060000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DimJeu" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="9930" top="6724" logicalid="33" controlid="13" masterid="0" hint1="0" hint2="0" width="2513" height="1912" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="3355443" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_FactWorkforce_DimJeu]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="12" destid="6" sourceattachpoint="10" destattachpoint="23" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="12143" y="8236" />
+              <point x="10630" y="8236" />
+              <point x="10630" y="7024" />
+              <point x="10230" y="7024" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="vFactPrediction" left="1749" top="2568" logicalid="34" controlid="14" masterid="0" hint1="0" hint2="0" width="3189" height="4261" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e0000750c0000a5100000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_vFactPrediction" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="2493" top="6529" logicalid="35" controlid="15" masterid="0" hint1="0" hint2="0" width="7464" height="4825" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="3355443" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[vFactPrediction-DimPoste]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="5" destid="14" sourceattachpoint="2" destattachpoint="3" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="9557" y="10854" />
+              <point x="9557" y="7558" />
+              <point x="2793" y="7558" />
+              <point x="2793" y="6829" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="4638" top="3298" logicalid="36" controlid="16" masterid="0" hint1="0" hint2="0" width="7022" height="2772" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="3355443" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[vFactPrediction-DimAnciennete]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="1" destid="14" sourceattachpoint="10" destattachpoint="13" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="11360" y="5670" />
+              <point x="7275" y="5670" />
+              <point x="7275" y="3598" />
+              <point x="4938" y="3598" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="4143" top="1089" logicalid="37" controlid="17" masterid="0" hint1="0" hint2="0" width="2392" height="1779" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="3355443" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[vFactPrediction-DimNiveau]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="3" destid="14" sourceattachpoint="1" destattachpoint="8" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="6135" y="1588" />
+              <point x="6135" y="2078" />
+              <point x="4443" y="2078" />
+              <point x="4443" y="2568" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="-125" top="6048" logicalid="38" controlid="18" masterid="0" hint1="0" hint2="0" width="2174" height="2394" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="3355443" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[vFactPrediction-DimHeuresSup]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="4" destid="14" sourceattachpoint="11" destattachpoint="22" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="175" y="8042" />
+              <point x="962" y="8042" />
+              <point x="962" y="6348" />
+              <point x="1749" y="6348" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="1943" top="6529" logicalid="39" controlid="19" masterid="0" hint1="0" hint2="0" width="1892" height="4825" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="3355443" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[vFactPrediction-DimDeplacement]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="2" destid="14" sourceattachpoint="0" destattachpoint="1" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="3435" y="10854" />
+              <point x="3435" y="7558" />
+              <point x="2243" y="7558" />
+              <point x="2243" y="6829" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="4638" top="2748" logicalid="40" controlid="20" masterid="0" hint1="0" hint2="0" width="7805" height="6438" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="3355443" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[vFactPrediction-DimJeu]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="12" destid="14" sourceattachpoint="12" destattachpoint="11" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="12143" y="8786" />
+              <point x="7666" y="8786" />
+              <point x="7666" y="3048" />
+              <point x="4938" y="3048" />
+            </connector>
+          </ddscontrol>
+        </dds>
+      </Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowFriendlyNames</Name>
+      <Value>true</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowRelationshipNames</Name>
+      <Value>false</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:UseDiagramDefaultLayout</Name>
+      <Value>true</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortLeft</Name>
+      <Value>-4152</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortTop</Name>
+      <Value>-641</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingLeft</Name>
+      <Value>-2915</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingTop</Name>
+      <Value>0</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramZoom</Name>
+      <Value>75</Value>
+    </Annotation>
+  </Annotations>
+  <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+  <State>Unprocessed</State>
+  <Dimensions>
+    <Dimension dwd:design-time-name="ce3d1535-db5a-4338-a3aa-62b5beb637d9">
+      <ID>Dim Anciennete</ID>
+      <Name>Dim Anciennete</Name>
+      <DimensionID>Dim Anciennete</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="f9623778-e92f-4040-8bc7-d3ddcbc51811">
+          <AttributeID>Anciennete Key</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="91a5b869-59c3-4813-8268-5c19563585d9">
+          <AttributeID>Annees</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="1ed4e30d-2c02-4a77-950e-5821ce155d09">
+          <AttributeID>Tranche</AttributeID>
+        </Attribute>
+      </Attributes>
+      <Hierarchies>
+        <Hierarchy dwd:design-time-name="a5b6ed3a-30bf-4086-b318-680e2a89eae8">
+          <HierarchyID>Hiérarchie</HierarchyID>
+        </Hierarchy>
+      </Hierarchies>
+    </Dimension>
+    <Dimension dwd:design-time-name="2c15fac2-f5b6-4948-908f-9fcb4c20a6ca">
+      <ID>Dim Heures Sup</ID>
+      <Name>Dim Heures Sup</Name>
+      <DimensionID>Dim Heures Sup</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="662b591c-d95a-4d2d-b1a4-99e29c663dd6">
+          <AttributeID>Heures Sup Key</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="e7b0445d-38ba-4fab-9b18-cc62bc65eeb1">
+          <AttributeID>Heures Sup</AttributeID>
+        </Attribute>
+      </Attributes>
+    </Dimension>
+    <Dimension dwd:design-time-name="a9d802ae-473f-4870-847d-9385a09d47e3">
+      <ID>Dim Niveau</ID>
+      <Name>Dim Niveau</Name>
+      <DimensionID>Dim Niveau</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="30782611-b7a6-4d0c-94f1-a70ee2fde5db">
+          <AttributeID>Niveau Key</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="75f97ff5-dcda-48af-a31d-1e96143de337">
+          <AttributeID>Niveau</AttributeID>
+        </Attribute>
+      </Attributes>
+    </Dimension>
+    <Dimension dwd:design-time-name="98413412-19a7-4b13-b935-f41e51508b60">
+      <ID>Dim Deplacement</ID>
+      <Name>Dim Deplacement</Name>
+      <DimensionID>Dim Deplacement</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="b96b4357-e5ae-4338-a296-cff7722be7b2">
+          <AttributeID>Deplacement Key</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="d382be98-6c5e-44a7-a87f-f18052a3f582">
+          <AttributeID>Deplacement</AttributeID>
+        </Attribute>
+      </Attributes>
+    </Dimension>
+    <Dimension dwd:design-time-name="1ed0a7a4-3038-4133-8516-fb91d4b2c0d4">
+      <ID>Dim Poste</ID>
+      <Name>Dim Poste</Name>
+      <DimensionID>Dim Poste</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="c8610419-fd39-4878-9156-f0ada7ae83ad">
+          <AttributeID>Poste Key</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="8153062a-e010-4844-ab83-22e3d47fc9b4">
+          <AttributeID>Departement</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="20443785-5976-4630-ae00-c5ed964da9d5">
+          <AttributeID>Poste</AttributeID>
+        </Attribute>
+      </Attributes>
+      <Hierarchies>
+        <Hierarchy dwd:design-time-name="73638f87-58ff-4d0c-a350-b6ed3e7511cf">
+          <HierarchyID>Hiérarchie</HierarchyID>
+        </Hierarchy>
+      </Hierarchies>
+    </Dimension>
+    <Dimension dwd:design-time-name="8b311252-32f8-4439-91f5-c4a46f2bc396">
+      <ID>Dim Jeu</ID>
+      <Name>Dim Jeu</Name>
+      <DimensionID>Dim Jeu</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="9a14ab71-87b6-4983-8dc4-592f87ebe9bf">
+          <AttributeID>Jeu Key</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="5f5b9978-7bfd-4851-9b54-d735b3a58c20">
+          <AttributeID>Jeu</AttributeID>
+        </Attribute>
+      </Attributes>
+    </Dimension>
+  </Dimensions>
+  <MeasureGroups>
+    <MeasureGroup dwd:design-time-name="a508afc6-eb3b-442f-8a77-e609528fae5d">
+      <ID>Fact Workforce</ID>
+      <Name>Fact Workforce</Name>
+      <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+      <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+      <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+      <State>Unprocessed</State>
+      <Measures>
+        <Measure dwd:design-time-name="281b75ed-8cf6-43d8-a89b-2b8de2ecfc6b">
+          <ID>Effectif</ID>
+          <Name>Effectif</Name>
+          <Source dwd:design-time-name="c6de1a52-eb6c-478b-b6bf-96bd9c457b88">
+            <DataType>Integer</DataType>
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="680d22c3-5418-4551-b0af-0b04eefef0b1">
+              <TableID>dbo_FactWorkforce</TableID>
+              <ColumnID>Effectif</ColumnID>
+            </Source>
+          </Source>
+        </Measure>
+        <Measure dwd:design-time-name="434494e7-f074-4d41-9ff8-e5e243a26847">
+          <ID>Attrition Observee</ID>
+          <Name>Attrition Observee</Name>
+          <Source dwd:design-time-name="3672accc-cfdf-4a44-b848-15d7bbd50afa">
+            <DataType>Integer</DataType>
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="35054e72-1516-428d-9c00-a4fc46e35284">
+              <TableID>dbo_FactWorkforce</TableID>
+              <ColumnID>AttritionObservee</ColumnID>
+            </Source>
+          </Source>
+        </Measure>
+        <Measure dwd:design-time-name="fee6b4f5-2676-47b8-adca-d628f2946924">
+          <ID>Revenu Mensuel</ID>
+          <Name>Revenu Mensuel</Name>
+          <Source dwd:design-time-name="cd26ac60-b917-48f7-81f4-462859e2d203">
+            <DataType>Double</DataType>
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="eb04e886-1fe4-4b1b-9e78-816661ac73d4">
+              <TableID>dbo_FactWorkforce</TableID>
+              <ColumnID>RevenuMensuel</ColumnID>
+            </Source>
+          </Source>
+        </Measure>
+      </Measures>
+      <StorageMode>Molap</StorageMode>
+      <ProcessingMode>Regular</ProcessingMode>
+      <Dimensions>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="3dfb39fa-6f40-4904-91d1-a08f26f52b3c">
+          <CubeDimensionID>Dim Anciennete</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="73fcba21-5283-4af5-bc79-e33bef9b82ae">
+              <AttributeID>Anciennete Key</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="560548b9-5f00-441c-bdf6-d56fb1211d6d">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="9415b986-397c-407d-820a-d4e0abe6ab1e">
+                    <TableID>dbo_FactWorkforce</TableID>
+                    <ColumnID>AncienneteKey</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="b843340b-9881-4c37-9ca0-c3bdf92a74b4">
+          <CubeDimensionID>Dim Heures Sup</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="9fe064ed-95ca-4c91-9a2e-2536f20e09b0">
+              <AttributeID>Heures Sup Key</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="3231815e-f233-45bb-bcbd-abb73e333c34">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="42ce6df9-7f38-49fe-9d4d-d45d39569370">
+                    <TableID>dbo_FactWorkforce</TableID>
+                    <ColumnID>HeuresSupKey</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="b7a4affe-1051-42ad-b34f-d3fcecd37db9">
+          <CubeDimensionID>Dim Niveau</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="759ee4ef-8e08-4be3-bdc4-faa9880b27b6">
+              <AttributeID>Niveau Key</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="16188a17-8eeb-46ea-a181-95e054261f53">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="06b941c6-b723-466d-90ba-14017713627d">
+                    <TableID>dbo_FactWorkforce</TableID>
+                    <ColumnID>NiveauKey</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="993c75ad-cfa7-4617-a429-ffca7b46cb25">
+          <CubeDimensionID>Dim Deplacement</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="981d7645-ae77-4f43-bf90-106323feb7b0">
+              <AttributeID>Deplacement Key</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="877778be-d950-4031-acf1-cc7eb81df541">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="0a5e9b6a-7d78-4919-882d-a53872a7aa10">
+                    <TableID>dbo_FactWorkforce</TableID>
+                    <ColumnID>DeplacementKey</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="2765bfde-1212-4cae-bb40-31a29a05b676">
+          <CubeDimensionID>Dim Poste</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="f7034d51-104c-4aed-9798-e3b5de7f07de">
+              <AttributeID>Poste Key</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="7e8804ae-c004-4366-a148-5d915faafbc4">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="8f169126-a327-402a-97b9-edbf04fe93ce">
+                    <TableID>dbo_FactWorkforce</TableID>
+                    <ColumnID>PosteKey</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="6e48dc70-5056-49b3-b622-b0c816637f33">
+          <CubeDimensionID>Dim Jeu</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="f62aa65c-4bd5-4e4d-ac14-287a8f549709">
+              <AttributeID>Jeu Key</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="1c4b1121-cdb3-4259-a34d-8af327a16731">
+                  <DataType>Integer</DataType>
+                  <NullProcessing>UnknownMember</NullProcessing>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="258e8dbd-da46-4a1c-9c16-473747fe70d7">
+                    <TableID>dbo_FactWorkforce</TableID>
+                    <ColumnID>JeuKey</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+      </Dimensions>
+      <Partitions />
+    </MeasureGroup>
+    <MeasureGroup dwd:design-time-name="baf13d4b-7467-40f9-9b85-960bca8c2ddf">
+      <ID>v Fact Prediction</ID>
+      <Name>v Fact Prediction</Name>
+      <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+      <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+      <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+      <State>Unprocessed</State>
+      <Measures>
+        <Measure dwd:design-time-name="4c8a13a2-9b3e-4c78-867e-011d5e15d130">
+          <ID>Prob Brute</ID>
+          <Name>Prob Brute</Name>
+          <Source dwd:design-time-name="cbe7d936-8a96-4844-a275-c941fb230e2a">
+            <DataType>Double</DataType>
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="e427779f-c761-4fa5-addc-e7f6980a6795">
+              <TableID>dbo_vFactPrediction</TableID>
+              <ColumnID>ProbBrute</ColumnID>
+            </Source>
+          </Source>
+        </Measure>
+        <Measure dwd:design-time-name="335334ce-bbab-41ef-93d2-9d418ad40061">
+          <ID>Prob Calibree</ID>
+          <Name>Prob Calibree</Name>
+          <Source dwd:design-time-name="68b3eada-4ae2-4f38-83d8-a2444475702d">
+            <DataType>Double</DataType>
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="c399f49b-6935-474a-9ea2-b5094ecddbf5">
+              <TableID>dbo_vFactPrediction</TableID>
+              <ColumnID>ProbCalibree</ColumnID>
+            </Source>
+          </Source>
+        </Measure>
+      </Measures>
+      <StorageMode>Molap</StorageMode>
+      <ProcessingMode>Regular</ProcessingMode>
+      <Dimensions>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="5868afc7-c6c0-49de-9176-34b74ee41143">
+          <CubeDimensionID>Dim Poste</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="810158b1-f49f-4c00-ac7c-5ecc4d742acf">
+              <AttributeID>Poste Key</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="2df5f016-4678-4b87-9e20-0211fd8ee9b3">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="d8c937bc-c327-4bfa-8933-4a4f9d4dc475">
+                    <TableID>dbo_vFactPrediction</TableID>
+                    <ColumnID>PosteKey</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="d16daf35-1991-43e6-8bc3-613f9e374553">
+          <CubeDimensionID>Dim Anciennete</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="e1503384-f413-4890-a999-b3c0a3463146">
+              <AttributeID>Anciennete Key</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="a7e83244-6c5a-4315-b399-c53d6a8a13c9">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="9b367621-ef48-4363-98f1-d45da273c11a">
+                    <TableID>dbo_vFactPrediction</TableID>
+                    <ColumnID>AncienneteKey</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="a1a56fd4-b889-4eaa-aca2-9770dfc47ab3">
+          <CubeDimensionID>Dim Niveau</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="64de7f14-0f9d-4308-9406-56084c59a801">
+              <AttributeID>Niveau Key</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="fde53f31-a0c4-4842-9179-ade925bb2b00">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="7460a6fd-f0f3-4f34-bce0-37383f9d4141">
+                    <TableID>dbo_vFactPrediction</TableID>
+                    <ColumnID>NiveauKey</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="553f7cbc-3075-4fdb-b91e-a220c0785167">
+          <CubeDimensionID>Dim Heures Sup</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="f9daa2c4-d68c-4dcb-a285-f5b6ec61c2b2">
+              <AttributeID>Heures Sup Key</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="71e4a303-c295-40c0-a135-47dc355122c8">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="d10e3c24-b714-48a1-9481-a53d93d864f9">
+                    <TableID>dbo_vFactPrediction</TableID>
+                    <ColumnID>HeuresSupKey</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="e1aa20fd-d552-42d2-b681-942cfcaaad2c">
+          <CubeDimensionID>Dim Deplacement</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="2625427e-e022-449b-8df6-eb72d08806b1">
+              <AttributeID>Deplacement Key</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="d435e510-8cef-4e74-bb94-f315328e8e68">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="2ad475a0-5071-4ffb-84dd-cdfff1c941ab">
+                    <TableID>dbo_vFactPrediction</TableID>
+                    <ColumnID>DeplacementKey</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="1ec58625-cb36-40b5-8a71-47cc4a68e726">
+          <CubeDimensionID>Dim Jeu</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="46cb55cb-8a8e-4051-b0fc-22146dadff54">
+              <AttributeID>Jeu Key</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="c28ada3d-d719-4027-9b20-d5b40ae22c50">
+                  <DataType>Integer</DataType>
+                  <NullProcessing>UnknownMember</NullProcessing>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="a6533ce6-5576-4e6b-90c8-a3bd89de2066">
+                    <TableID>dbo_vFactPrediction</TableID>
+                    <ColumnID>JeuKey</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+      </Dimensions>
+      <Partitions />
+    </MeasureGroup>
+  </MeasureGroups>
+  <Source dwd:design-time-name="afec8eea-ac5c-4dcb-b703-8f5c866aed79">
+    <DataSourceViewID>XP Cube DW</DataSourceViewID>
+  </Source>
+  <MdxScripts>
+    <MdxScript dwd:design-time-name="921c317b-fa2f-4330-a3ff-438b04beeb7d">
+      <ID>MdxScript</ID>
+      <Name>MdxScript</Name>
+      <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+      <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+      <Commands>
+        <Command>
+          <Text>CALCULATE; 
+CREATE MEMBER CURRENTCUBE.[Measures].[Taux Attrition Observe]
+ AS IIF(
+    [Measures].[Effectif] = 0,
+    NULL,
+    [Measures].[Attrition Observee] /
+    [Measures].[Effectif]
+), 
+FORMAT_STRING = "Percent", 
+VISIBLE = 1  ; </Text>
+        </Command>
+      </Commands>
+    </MdxScript>
+  </MdxScripts>
+</Cube>

@@ -1,0 +1,21 @@
+{
+ "algorithme": "LogisticRegression (champion MLOps v7, reproduit)",
+ "calibration": "aucune",
+ "parametres": {
+  "C": 1.0,
+  "class_weight": null,
+  "max_iter": 1000,
+  "random_state": 42,
+  "split": "80/20 stratifie, graine 42",
+  "seuil_decision": 0.5
+ },
+ "graine": 42,
+ "versions": {
+  "scikit-learn": "1.9.1",
+  "pandas": "3.0.5",
+  "origine": "reproduction locale depuis dataset.yaml du depot syrinemrf/mlops-cours-2026 (HEAD 3f5c357)",
+  "mlflow_alias": "champion=v7 (journal MLOps)"
+ },
+ "fichier_donnees": "/mnt/user-data/uploads/XP-Cube/data/WA_Fn-UseC_-HR-Employee-Attrition.csv",
+ "statut": "provisoire"
+}

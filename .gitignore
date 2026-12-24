@@ -1,0 +1,22 @@
+# Visual Studio / SSDT : fichiers locaux et générés
+.vs/
+bin/
+obj/
+*.user
+*.suo
+# Python / LaTeX
+__pycache__/
+*.pyc
+.pytest_cache/
+*.aux
+*.log
+*.out
+*.blg
+*.bbl
+*.synctex.gz
+# Secrets éventuels
+.env
+*.pem
+*.key
+# Énoncé de l'enseignant (document non publié par ses auteurs)
+Mini_projets_SSAS_sujets_1_2_4.docx

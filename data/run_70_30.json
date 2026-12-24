@@ -1,0 +1,63 @@
+{
+  "algorithme": "LogisticRegression (scikit-learn), prétraitement du dépôt : médiane + StandardScaler (numériques), mode + OneHotEncoder complet (catégorielles)",
+  "hyperparametres": {
+    "C": 0.1,
+    "class_weight": "none",
+    "max_iter": 1000,
+    "random_state": 42
+  },
+  "calibration": "sigmoïde, CV interne 5 plis sur l'apprentissage",
+  "seuil_decision_brut": 0.5,
+  "seuil_decision_calibre": 0.5,
+  "graine": 42,
+  "split": "split_70_30_cr3.csv (fourni par XP-Cube, non recréé) : 1029 Apprentissage, 441 Test",
+  "variables": {
+    "brutes": [
+      "DailyRate",
+      "DistanceFromHome",
+      "HourlyRate",
+      "MonthlyIncome",
+      "MonthlyRate",
+      "NumCompaniesWorked",
+      "PercentSalaryHike",
+      "TotalWorkingYears",
+      "TrainingTimesLastYear",
+      "YearsAtCompany",
+      "YearsInCurrentRole",
+      "YearsSinceLastPromotion",
+      "YearsWithCurrManager",
+      "BusinessTravel",
+      "Department",
+      "EducationField",
+      "JobRole",
+      "OverTime",
+      "Education",
+      "EnvironmentSatisfaction",
+      "JobInvolvement",
+      "JobLevel",
+      "JobSatisfaction",
+      "PerformanceRating",
+      "RelationshipSatisfaction",
+      "StockOptionLevel",
+      "WorkLifeBalance"
+    ],
+    "apres_encodage": 72
+  },
+  "versions": {
+    "python": "3.12.14",
+    "scikit-learn": "1.9.1",
+    "pandas": "2.3.3",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "mlflow": "3.16.1",
+    "onnxruntime": "1.30.0"
+  },
+  "sha256_jeu_source": "a5c31e38bd7fafc9bc333884eb181b06b41b8e5e488e8f7ccb27199fb3be7659",
+  "sha256_split": "1f1577b176f4d3d79bddf2f066c674e5942912c8d60358fbe6a45460ebce80ad",
+  "encodage": "export du dépôt (src/download.prepare_export) : identifiant et constantes retirés, 9 ordinaux en libellés (« 2: College »), puis one-hot complet de 14 catégorielles et standardisation de 13 numériques",
+  "date_execution": "2026-12-24T00:41:24+00:00",
+  "registre_mlflow": "non enregistré (registre laissé intact ; champion inchangé)",
+  "depot": "github.com/syrinemrf/mlops-cours-2026",
+  "commit_git": "8eaeec60be7fd6013b6165267f9c5ebe2b150564",
+  "script": "C:\\XP-Cube\\mlops\\export_scores_mlops.py"
+}

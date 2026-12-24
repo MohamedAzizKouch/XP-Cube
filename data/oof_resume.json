@@ -1,0 +1,132 @@
+{
+  "protocole": "RepeatedStratifiedKFold(5 plis, 10 répétitions, graine 42) ; dans chaque pli d'entraînement : GridSearchCV 5 plis (ROC AUC) puis calibration sigmoïde par CV interne 5 plis ; le pli de test n'entre ni dans la sélection ni dans la calibration",
+  "grille": {
+    "C": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "class_weight": [
+      "none",
+      "balanced"
+    ]
+  },
+  "hyperparametres_choisis": {
+    "C=0.1, class_weight=none": 33,
+    "C=1.0, class_weight=none": 13,
+    "C=10.0, class_weight=none": 1,
+    "C=100.0, class_weight=none": 3
+  },
+  "moyenne_sur_10_repetitions": {
+    "roc_auc_ProbBrute": 0.8435362277180627,
+    "brier_ProbBrute": 0.09180310155630574,
+    "ece10_ProbBrute": 0.03323268087331756,
+    "roc_auc_ProbCalibree": 0.845549087847896,
+    "brier_ProbCalibree": 0.09097137786488403,
+    "ece10_ProbCalibree": 0.031674410609570124
+  },
+  "ecart_type_sur_10_repetitions": {
+    "roc_auc_ProbBrute": 0.0033743633616769887,
+    "brier_ProbBrute": 0.0005890963018940873,
+    "ece10_ProbBrute": 0.0033324855779563,
+    "roc_auc_ProbCalibree": 0.0027468448254730255,
+    "brier_ProbCalibree": 0.0007192711308084993,
+    "ece10_ProbCalibree": 0.001763623854086226
+  },
+  "par_repetition": [
+    {
+      "Repetition": 1,
+      "roc_auc_ProbBrute": 0.8455210268940287,
+      "brier_ProbBrute": 0.09172442919460178,
+      "ece10_ProbBrute": 0.035914142882087496,
+      "roc_auc_ProbCalibree": 0.8449461195465077,
+      "brier_ProbCalibree": 0.0915457483327329,
+      "ece10_ProbCalibree": 0.03215758944819361
+    },
+    {
+      "Repetition": 2,
+      "roc_auc_ProbBrute": 0.84921001570729,
+      "brier_ProbBrute": 0.09103955094420262,
+      "ece10_ProbBrute": 0.035630086481365765,
+      "roc_auc_ProbCalibree": 0.848186817511404,
+      "brier_ProbCalibree": 0.08997266530322583,
+      "ece10_ProbCalibree": 0.03199849995091442
+    },
+    {
+      "Repetition": 3,
+      "roc_auc_ProbBrute": 0.8435567601233314,
+      "brier_ProbBrute": 0.09228230442357345,
+      "ece10_ProbBrute": 0.037041124312380436,
+      "roc_auc_ProbCalibree": 0.8462567714161542,
+      "brier_ProbCalibree": 0.09122053170807162,
+      "ece10_ProbCalibree": 0.03296675746518014
+    },
+    {
+      "Repetition": 4,
+      "roc_auc_ProbBrute": 0.8391833578011162,
+      "brier_ProbBrute": 0.09290712135589377,
+      "ece10_ProbBrute": 0.030842198431548888,
+      "roc_auc_ProbCalibree": 0.8459590515397595,
+      "brier_ProbCalibree": 0.09103492905145438,
+      "ece10_ProbCalibree": 0.029940647532817628
+    },
+    {
+      "Repetition": 5,
+      "roc_auc_ProbBrute": 0.839142292990579,
+      "brier_ProbBrute": 0.09209446377547999,
+      "ece10_ProbBrute": 0.032896704058465606,
+      "roc_auc_ProbCalibree": 0.8390498971668702,
+      "brier_ProbCalibree": 0.091845221488226,
+      "ece10_ProbCalibree": 0.033407014573044035
+    },
+    {
+      "Repetition": 6,
+      "roc_auc_ProbBrute": 0.8419107456342974,
+      "brier_ProbBrute": 0.091350471655132,
+      "ece10_ProbBrute": 0.0343596827013645,
+      "roc_auc_ProbCalibree": 0.846954873195287,
+      "brier_ProbCalibree": 0.09085944000007279,
+      "ece10_ProbCalibree": 0.028919519132148398
+    },
+    {
+      "Repetition": 7,
+      "roc_auc_ProbBrute": 0.8431940209635858,
+      "brier_ProbBrute": 0.09158072463977758,
+      "ece10_ProbBrute": 0.026987095512614932,
+      "roc_auc_ProbCalibree": 0.8455004944887603,
+      "brier_ProbCalibree": 0.09073411874307684,
+      "ece10_ProbCalibree": 0.029612996688475765
+    },
+    {
+      "Repetition": 8,
+      "roc_auc_ProbBrute": 0.847964383120994,
+      "brier_ProbBrute": 0.09104240800229148,
+      "ece10_ProbBrute": 0.030098821054884373,
+      "roc_auc_ProbCalibree": 0.8483408105509186,
+      "brier_ProbCalibree": 0.08990754667560585,
+      "ece10_ProbCalibree": 0.030771768141944853
+    },
+    {
+      "Repetition": 9,
+      "roc_auc_ProbBrute": 0.8443814784016208,
+      "brier_ProbBrute": 0.09221262071960201,
+      "ece10_ProbBrute": 0.03696118947852095,
+      "roc_auc_ProbCalibree": 0.8470951779646226,
+      "brier_ProbCalibree": 0.09055964276213081,
+      "ece10_ProbCalibree": 0.032864488816783916
+    },
+    {
+      "Repetition": 10,
+      "roc_auc_ProbBrute": 0.8412981955437837,
+      "brier_ProbBrute": 0.0917969208525026,
+      "ece10_ProbBrute": 0.0315957638199426,
+      "roc_auc_ProbCalibree": 0.8432008650986753,
+      "brier_ProbCalibree": 0.09203393458424328,
+      "ece10_ProbCalibree": 0.03410482434619849
+    }
+  ],
+  "ece10": "10 classes de largeur égale, écart |moyenne prédite − taux observé| pondéré"
+}

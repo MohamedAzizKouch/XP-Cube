@@ -1,0 +1,11 @@
+-- 09 : version corrigee de 05_requetes_mdx.mdx (a tester dans SSMS connecte a Analysis Services,
+-- serveur localhost\SSASDEV, base XP_Cube_SSAS).
+-- Ecart constate dans les fichiers du projet : le cube s'appelle "XP Cube DW" et ses dimensions
+-- "Dim Poste", "Dim Niveau", ... (pas [XP_Cube] ni [Poste]). Noms a confirmer dans l'explorateur SSMS.
+SELECT { [Measures].[Effectif], [Measures].[Attrition Observee] } ON COLUMNS,
+       [Dim Poste].[Departement].[Departement].Members ON ROWS
+FROM [XP Cube DW];
+
+SELECT { [Measures].[Effectif], [Measures].[Attrition Observee] } ON COLUMNS,
+       [Dim Poste].[Departement - Poste].Members ON ROWS
+FROM [XP Cube DW];

@@ -1,0 +1,142 @@
+{
+  "apprentissage": {
+    "lignes": 1029,
+    "selection": "GridSearchCV, StratifiedKFold 5 plis (shuffle, graine 42), ROC AUC",
+    "grille": {
+      "C": [
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        10.0,
+        100.0
+      ],
+      "class_weight": [
+        "none",
+        "balanced"
+      ]
+    },
+    "meilleur": {
+      "C": 0.1,
+      "class_weight": null
+    },
+    "cv_roc_auc_meilleur": 0.8466221345373747,
+    "cv_roc_auc_ecart_type_meilleur": 0.04120248171146917,
+    "grille_resultats": [
+      {
+        "C": 0.001,
+        "class_weight": "none",
+        "cv_roc_auc": 0.7602083218016337,
+        "ecart_type": 0.06648353144602262
+      },
+      {
+        "C": 0.001,
+        "class_weight": "balanced",
+        "cv_roc_auc": 0.7694771725063194,
+        "ecart_type": 0.0643369498623783
+      },
+      {
+        "C": 0.01,
+        "class_weight": "none",
+        "cv_roc_auc": 0.8119667891842361,
+        "ecart_type": 0.051882858943081187
+      },
+      {
+        "C": 0.01,
+        "class_weight": "balanced",
+        "cv_roc_auc": 0.8236542296836612,
+        "ecart_type": 0.04887655793467477
+      },
+      {
+        "C": 0.1,
+        "class_weight": "none",
+        "cv_roc_auc": 0.8466221345373747,
+        "ecart_type": 0.04120248171146917
+      },
+      {
+        "C": 0.1,
+        "class_weight": "balanced",
+        "cv_roc_auc": 0.839483155811054,
+        "ecart_type": 0.03913189259630732
+      },
+      {
+        "C": 1.0,
+        "class_weight": "none",
+        "cv_roc_auc": 0.8462302244829545,
+        "ecart_type": 0.03905200187611502
+      },
+      {
+        "C": 1.0,
+        "class_weight": "balanced",
+        "cv_roc_auc": 0.828918489513881,
+        "ecart_type": 0.04018056235783479
+      },
+      {
+        "C": 10.0,
+        "class_weight": "none",
+        "cv_roc_auc": 0.8436452846790259,
+        "ecart_type": 0.03500562857263777
+      },
+      {
+        "C": 10.0,
+        "class_weight": "balanced",
+        "cv_roc_auc": 0.8245349759745275,
+        "ecart_type": 0.036810256439181094
+      },
+      {
+        "C": 100.0,
+        "class_weight": "none",
+        "cv_roc_auc": 0.841225329051808,
+        "ecart_type": 0.03223337138343806
+      },
+      {
+        "C": 100.0,
+        "class_weight": "balanced",
+        "cv_roc_auc": 0.8210201858059335,
+        "ecart_type": 0.035449499839381185
+      }
+    ],
+    "calibration": "CalibratedClassifierCV(method='sigmoid', StratifiedKFold 5 plis), apprise sur l'apprentissage seul",
+    "seuil_regle": "seuil de coût du dépôt (src.train.decision_threshold), fixé avant le test"
+  },
+  "test": {
+    "lignes": 441,
+    "usage": "évaluation unique, aucune sélection",
+    "brut": {
+      "seuil": 0.5,
+      "accuracy": 0.8798185941043084,
+      "precision": 0.8,
+      "rappel": 0.3380281690140845,
+      "f1": 0.4752475247524752,
+      "roc_auc": 0.8273315569090217,
+      "pr_auc_precision_moyenne": 0.6450160690411392,
+      "pr_auc_trapezes": 0.6428683408293366,
+      "brier": 0.09221750719146705,
+      "matrice": {
+        "tn": 364,
+        "fp": 6,
+        "fn": 47,
+        "tp": 24
+      }
+    },
+    "calibre": {
+      "seuil": 0.5,
+      "accuracy": 0.8934240362811792,
+      "precision": 0.8157894736842105,
+      "rappel": 0.43661971830985913,
+      "f1": 0.5688073394495413,
+      "roc_auc": 0.8266844309097829,
+      "pr_auc_precision_moyenne": 0.6449241630519013,
+      "pr_auc_trapezes": 0.6427436564272625,
+      "brier": 0.09132875595739065,
+      "matrice": {
+        "tn": 363,
+        "fp": 7,
+        "fn": 40,
+        "tp": 31
+      }
+    }
+  },
+  "variables_apres_encodage": 72,
+  "variables_brutes": 27
+}

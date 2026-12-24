@@ -1,0 +1,23 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37111.16 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{D2ABAB84-BF74-430A-B69E-9DC6D40DDA17}") = "XP_Cube_SSAS", "XP_Cube_SSAS\XP_Cube_SSAS.dwproj", "{04995C45-7EA8-6D2C-75A3-63FC76BC134E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Development|Default = Development|Default
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{04995C45-7EA8-6D2C-75A3-63FC76BC134E}.Development|Default.ActiveCfg = Development
+		{04995C45-7EA8-6D2C-75A3-63FC76BC134E}.Development|Default.Build.0 = Development
+		{04995C45-7EA8-6D2C-75A3-63FC76BC134E}.Development|Default.Deploy.0 = Development
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {155D4534-9812-4C98-8CC0-525858604F29}
+	EndGlobalSection
+EndGlobal

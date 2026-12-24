@@ -1,0 +1,75 @@
+\section{Method}\label{sec:method}
+
+\subsection{Predictive measures and their exact roll-up}
+Let $i$ index individuals (employees) and $y_i\in\{0,1\}$ the observed outcome (departure). A classifier, trained outside the cube, returns $\hat p_i$. A \emph{cell} $c$ is any set of individuals that the cube can address: a member of a dimension level, a crossing of members of several dimensions, or the top cell \textsf{All}. We store, per individual, the four quantities $1$, $y_i$, $\hat p_i$ and $\hat p_i(1-\hat p_i)$ as facts, and define four measures with \textsf{Sum} aggregation:
+\begin{equation}\label{eq:measures}
+N_c=\sum_{i\in c}1,\qquad O_c=\sum_{i\in c}y_i,\qquad E_c=\sum_{i\in c}\hat p_i,\qquad V_c=\sum_{i\in c}\hat p_i(1-\hat p_i).
+\end{equation}
+
+\begin{proposition}[exact roll-up]\label{prop:rollup}
+For any cell $c$ partitioned into children $c_1,\dots,c_m$ (a drill-down step), $N$, $O$, $E$, $V$ and the discrepancy $\Delta=O-E$ of $c$ equal the sums of those of its children. Consequently the statistics $R_c=E_c/N_c$, $\Delta_c/N_c$ and
+\begin{equation}\label{eq:z}
+z_c=\frac{O_c-E_c}{\sqrt{V_c}}
+\end{equation}
+are computed exactly at every node of the cube lattice from four stored aggregates, with no average of averages and no access to individual rows.
+\end{proposition}
+\noindent The proof is immediate from the additivity of sums. It matters in practice: a ratio or a mean probability stored as a measure would be wrong after a roll-up, and individual-level quantities such as the AUC are not additive at all and must be recomputed from rows. If the $y_i$ are independent given the $\hat p_i$ and the model is calibrated on $c$ ($\mathbb E[y_i\mid\hat p_i, i\in c]=\hat p_i$), then $O_c$ follows a Poisson-binomial law with mean $E_c$ and variance $V_c$, so $\mathbb E z_c=0$ and $\operatorname{Var}z_c=1$. $V_c$ ignores the estimation uncertainty of the model; we therefore calibrate the audit empirically in a null simulation (Sect.~\ref{sec:setup}).
+
+\subsection{Cell-level calibration audit}
+A cell is \emph{auditable} if $N_c\ge30$ and $E_c\ge5$, so that the normal approximation of $z_c$ is reasonable. For each auditable cell we compute a two-sided $p$-value from $z_c$, and we control the false discovery rate over \emph{all} cells of all audited levels with the Benjamini--Hochberg procedure~\cite{benjamini1995controlling}; a hierarchical variant~\cite{yekutieli2008hierarchical} would test a child only if its parent is flagged. For a level $L$ with $K_L$ auditable cells we report the mean absolute relative error $\mathrm{MAE}_L=K_L^{-1}\sum_c|O_c-E_c|/N_c$ and the dispersion $\varphi_L=K_L^{-1}\sum_c z_c^2$, which is close to one for a calibrated model and grows with cell-level miscalibration. A funnel plot~\cite{spiegelhalter2005funnel} displays $O_c-E_c$ against $E_c$ with the band $\pm1.96\sqrt{V_c}$. All of these are MDX calculated members over the four measures (Sect.~\ref{sec:impl}).
+
+\subsection{Recalibration methods}
+All recalibrators are fitted on \emph{out-of-sample} scores of the training data (inner cross-validation), never on the scores that are evaluated, and they use only information already present in the cube. Let $\ell_i=\operatorname{logit}\hat p_i$.
+
+\textbf{Platt scaling}~\cite{platt1999probabilistic} fits $\operatorname{logit}\tilde p_i=a+b\ell_i$; \textbf{isotonic regression}~\cite{zadrozny2002transforming} fits a monotone step function of $\hat p_i$. Both are global: they depend on the score only.
+
+\textbf{Cube multicalibration (CMC)} adds one log-odds offset per member of each dimension in a set $\mathcal A$ chosen by the cube designer. With $g_{ik}\in\{0,1\}$ the indicator that $i$ belongs to member $k$,
+\begin{equation}\label{eq:cmc}
+\operatorname{logit}\tilde p_i=a+b\,\ell_i+\sum_k\gamma_k g_{ik},\qquad
+\min_{a,b,\gamma}\ \sum_i\mathrm{logloss}(y_i,\tilde p_i)+\frac\lambda2\lVert\gamma\rVert^2,
+\end{equation}
+where only $\gamma$ is penalized and $\lambda$ is chosen by inner cross-validation on the log-loss.
+
+\begin{proposition}[what CMC enforces]\label{prop:cmc}
+At the optimum of \eqref{eq:cmc}, on the calibration data, (i) $\sum_i(y_i-\tilde p_i)=0$, and (ii) for every member $k$ of every dimension in $\mathcal A$, the one-dimensional cell $c_k=\{i:g_{ik}=1\}$ satisfies $O_{c_k}-\tilde E_{c_k}=\lambda\gamma_k$.
+\end{proposition}
+\begin{proof}
+Setting to zero the derivatives of the objective with respect to $a$ and $\gamma_k$ gives $\sum_i(\tilde p_i-y_i)=0$ and $\sum_i g_{ik}(\tilde p_i-y_i)+\lambda\gamma_k=0$.
+\end{proof}
+\noindent With $\lambda\to0$ (\textbf{CMC-np}, our no-shrinkage control) every one-dimensional cell of $\mathcal A$ is calibrated in the large on the calibration data, i.e. the predictor is multiaccurate~\cite{kim2019multiaccuracy} with respect to the cube's members. With $\lambda>0$ the residual discrepancy of a cell is proportional to its offset: small, poorly supported cells are shrunk towards the global model, in the spirit of empirical Bayes estimates in small-area estimation~\cite{fay1979estimates} and provider profiling~\cite{normand1997profiling}. Platt scaling has only the conditions on $a$ and $b$, so it cannot remove a cell discrepancy that is not a function of the score. CMC guarantees nothing for \emph{crossings} of dimensions, which motivates the next method.
+
+\textbf{Multicalibration boosting (MCB)} is a log-odds variant of the boosting algorithm of H\'ebert-Johnson \emph{et al.}~\cite{hebertjohnson2018}. The family $\mathcal C$ contains the members of $\mathcal A$ and all pairwise crossings listed for the data set, restricted to cells with at least 30 calibration rows. Starting from $\ell_i$, each round selects the cell with the largest $|z_c|$ and applies a damped Newton step $\ell_i\leftarrow\ell_i+\eta\,(O_c-E_c)/V_c$ for $i\in c$, with $\eta=0.5$; it stops when $\max_c|z_c|<2$. The number of rounds is chosen on a 30\,\% hold-out of the calibration data, and the same sequence of updates is replayed on new rows.
+
+\subsection{A pitfall: auditing pooled out-of-fold scores}\label{sec:oof}
+The natural way to fill the predictive fact table without in-sample optimism is to store, for every individual, the score produced by the cross-validation model that did not see it, and to pool the $K$ folds. The cube then audits the pooled scores. This is biased towards perfect calibration on exactly the cells the model has learned.
+
+\begin{proposition}[pooled out-of-fold audits cancel]\label{prop:oof}
+Let the folds split cell $c$ into $n_1,\dots,n_K$ individuals with $O_{c,1},\dots,O_{c,K}$ departures, and let the model of fold $k$ predict, for every test individual of $c$, the departure rate of $c$ in its own training folds, $(O_c-O_{c,k})/(N_c-n_k)$. If $n_k=N_c/K$ for all $k$, the pooled discrepancy is $O_c-E_c=0$, whatever the true probabilities.
+\end{proposition}
+\begin{proof}
+$E_c=\sum_k n_k\frac{O_c-O_{c,k}}{N_c-n_k}=\sum_k\frac{O_c-O_{c,k}}{K-1}=\frac{KO_c-O_c}{K-1}=O_c$.
+\end{proof}
+\noindent The predictor of the proposition is the B1 reference on its own department cells, and a model with an indicator of the cell (LR-cat, CMC) behaves approximately like it, because its score equations match the training rate of the cell; stratified folds make the $n_k$ nearly equal. The fold-$k$ discrepancies $O_{c,k}-n_k(O_c-O_{c,k})/(N_c-n_k)$ are not zero, but they are negatively correlated across folds (a fold with many departures lowers the rate used for the others), and the pooled sum cancels them. Pooled $z_c$ are then too small and $\varphi$ is far below one, which looks like excellent calibration. We therefore audit \emph{fold by fold}: in each outer fold the cube cells of the test individuals are scored by a single model, the audit statistics are computed there, and they are averaged over folds (the number of flags is summed). Under a correct model $\varphi$ is then slightly above one, because $V_c$ ignores the estimation noise of the model; for the cell-rate predictor this inflation is $K/(K-1)=1.25$. A unit test of the replication package reproduces the effect on a toy cube (pooled $\varphi<0.2$, per-fold $\varphi>0.5$).
+
+\subsection{Architecture and SSAS implementation}\label{sec:impl}
+Figure~\ref{fig:archi} shows the pipeline. Scores are produced in Python, with a provenance record (algorithm, hyper-parameters, seed, library versions, SHA-256 of the data) and an origin flag per row: \textsf{OOF} for a score produced by a model that never saw the individual, \textsf{FINAL} for a held-out test score, \textsf{INSAMPLE} for a training-set score that must never be evaluated. An \textsf{OOF} score also carries the fold that produced it; the fold is a dimension, so that the audit of Sect.~\ref{sec:oof} is a slice. They are loaded in a fact table keyed by (employee, recalibration policy), so that one prediction exists per key and the cube cannot double count. A view exposes $1$, $y_i$, $\hat p_i$ and $\hat p_i(1-\hat p_i)$, which become the four \textsf{Sum} measures of Eq.~\eqref{eq:measures} in a predictive measure group that shares the conformed dimensions of the descriptive one. The policy is a dimension: comparing Platt with CMC is a slice. The audit statistics, the funnel band and a non-ML reference (a departmental rate computed in MDX on the training partition) are calculated members; scripts are provided in the replication package.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm,
+  b/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=9mm, text width=19mm, inner sep=2pt},
+  a/.style={-{Stealth[length=2mm]}, semithick}]
+\node[b] (src) {HR sources\\(CSV, GRH)};
+\node[b, right=of src] (dw) {SQL Server DW\\star schema};
+\node[b, right=of dw] (ml) {Python: nested CV,\\recalibration,\\provenance};
+\node[b, right=of ml] (fp) {FactScore\\(employee, policy)\\$1,\,y,\,\hat p,\,\hat p(1-\hat p)$};
+\node[b, below=of fp] (cube) {SSAS cube: $N,O,E,V$\\+ conformed dims\\+ Policy dim};
+\node[b, left=of cube] (mdx) {MDX members:\\$z$, funnel, $\varphi$,\\B1 reference};
+\node[b, left=of mdx] (bi) {Power BI / Excel:\\observed vs expected,\\flagged cells};
+\draw[a] (src) -- node[above, font=\tiny]{ETL} (dw);
+\draw[a] (dw) -- (ml); \draw[a] (ml) -- (fp); \draw[a] (fp) -- (cube);
+\draw[a] (dw.south) |- ([yshift=-1.5mm]cube.north west) ;
+\draw[a] (cube) -- (mdx); \draw[a] (mdx) -- (bi);
+\end{tikzpicture}
+\caption{Architecture. The classifier is trained outside the cube; its out-of-sample scores enter as an additional fact table whose four additive measures make the calibration audit exact at every level.}\label{fig:archi}
+\end{figure}

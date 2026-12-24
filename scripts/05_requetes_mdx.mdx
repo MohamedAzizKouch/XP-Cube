@@ -1,0 +1,13 @@
+-- À lancer dans SSMS connecté à Analysis Services (PAS Database Engine).
+-- Ces noms supposent : cube = XP_Cube ; dimension = Poste ; attribut = Departement ;
+-- mesures = Effectif et Attrition Observee (à confirmer après création du cube).
+SELECT
+    { [Measures].[Effectif], [Measures].[Attrition Observee] } ON COLUMNS,
+    [Poste].[Departement].[Departement].Members ON ROWS
+FROM [XP_Cube];
+
+-- Deuxième requête : hiérarchie Département -> Poste.
+SELECT
+    { [Measures].[Effectif], [Measures].[Attrition Observee] } ON COLUMNS,
+    [Poste].[Departement - Poste].Members ON ROWS
+FROM [XP_Cube];

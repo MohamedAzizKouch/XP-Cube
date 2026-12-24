@@ -1,0 +1,49 @@
+// 18 - XP-Cube, étude 2 : audit de calibration par cellule en MDX (requêtes à portée de session, sans modifier le cube)
+// Prérequis : groupe de mesures « v Fact Audit » (vue dbo.vFactAudit du script 15) avec les mesures additives
+// [Effectif Audit] (somme Effectif), [Observe] (somme), [Attendu] (somme), [Variance Attendue] (somme),
+// et la dimension [Dim Politique]. N, O, E et V étant additifs, chaque formule ci-dessous est EXACTE à
+// tout niveau (roll-up, drill-down, slice, dice) : aucun calcul d'une moyenne de moyennes.
+
+// (1) Audit d'un niveau : z, entonnoir à 95 %, rapport O/E, signal
+WITH
+  MEMBER [Measures].[Ecart O-E]  AS [Measures].[Observe] - [Measures].[Attendu], FORMAT_STRING = "0.0"
+  MEMBER [Measures].[z]          AS IIF([Measures].[Variance Attendue] > 0,
+                                        ([Measures].[Observe] - [Measures].[Attendu]) / Sqr([Measures].[Variance Attendue]), NULL), FORMAT_STRING = "0.00"
+  MEMBER [Measures].[Borne basse 95] AS [Measures].[Attendu] - 1.96 * Sqr([Measures].[Variance Attendue]), FORMAT_STRING = "0.0"
+  MEMBER [Measures].[Borne haute 95] AS [Measures].[Attendu] + 1.96 * Sqr([Measures].[Variance Attendue]), FORMAT_STRING = "0.0"
+  MEMBER [Measures].[O sur E]    AS IIF([Measures].[Attendu] > 0, [Measures].[Observe] / [Measures].[Attendu], NULL), FORMAT_STRING = "0.00"
+  MEMBER [Measures].[Auditable]  AS IIF([Measures].[Effectif Audit] >= 30 AND [Measures].[Attendu] >= 5, 1, 0)
+  MEMBER [Measures].[Signal]     AS IIF([Measures].[Auditable] = 1 AND Abs([Measures].[z]) > 1.96,
+                                        IIF([Measures].[z] > 0, "sous-estime", "surestime"), "")
+SELECT { [Measures].[Effectif Audit], [Measures].[Observe], [Measures].[Attendu], [Measures].[Ecart O-E],
+         [Measures].[z], [Measures].[Borne basse 95], [Measures].[Borne haute 95], [Measures].[Signal] } ON 0,
+       NON EMPTY [Dim Niveau].[Niveau].[Niveau].MEMBERS ON 1
+FROM [XP Cube DW]
+WHERE ( [Dim Politique].[Politique].&[1] );   // 1 = LR brute ; comparer avec &[2] Platt, &[4] CMC, &[5] MCB
+
+// (2) Même audit, toutes politiques côte à côte (dice politique × niveau)
+WITH MEMBER [Measures].[z] AS ([Measures].[Observe] - [Measures].[Attendu]) / Sqr([Measures].[Variance Attendue]), FORMAT_STRING = "0.00"
+SELECT [Dim Politique].[Politique].[Politique].MEMBERS ON 0,
+       NON EMPTY [Dim Niveau].[Niveau].[Niveau].MEMBERS * { [Measures].[z] } ON 1
+FROM [XP Cube DW];
+
+// (3) Dispersion d'un niveau : phi = moyenne des z² sur les cellules auditables (attendu ~ 1 si bien calibré)
+WITH
+  MEMBER [Measures].[z2] AS (([Measures].[Observe] - [Measures].[Attendu]) ^ 2) / [Measures].[Variance Attendue]
+  MEMBER [Measures].[phi Niveau] AS
+    Avg( Filter([Dim Niveau].[Niveau].[Niveau].MEMBERS,
+                [Measures].[Effectif Audit] >= 30 AND [Measures].[Attendu] >= 5), [Measures].[z2] ), FORMAT_STRING = "0.00"
+SELECT [Dim Politique].[Politique].[Politique].MEMBERS ON 0, { [Measures].[phi Niveau] } ON 1
+FROM [XP Cube DW];
+
+// (4) Référence « calcul approximatif en MDX » (énoncé, sujet 1) : attendu = effectif × taux de départ du
+// département sur le jeu d'apprentissage, calculé entièrement dans le cube, sans modèle ML.
+WITH
+  MEMBER [Measures].[Taux dept appr] AS
+    ( [Measures].[Attrition Observee], [Dim Jeu].[Jeu].&[Apprentissage], [Dim Poste].[Departement].CurrentMember )
+  / ( [Measures].[Effectif],           [Dim Jeu].[Jeu].&[Apprentissage], [Dim Poste].[Departement].CurrentMember )
+  MEMBER [Measures].[Attendu MDX] AS [Measures].[Effectif] * [Measures].[Taux dept appr], FORMAT_STRING = "0.0"
+SELECT { [Measures].[Effectif], [Measures].[Attrition Observee], [Measures].[Attendu MDX] } ON 0,
+       NON EMPTY [Dim Poste].[Departement].[Departement].MEMBERS * [Dim Niveau].[Niveau].[Niveau].MEMBERS ON 1
+FROM [XP Cube DW]
+WHERE ( [Dim Jeu].[Jeu].&[Test] );

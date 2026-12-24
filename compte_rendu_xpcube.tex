@@ -1,0 +1,149 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{frenchb.ldf}{\usepackage[french]{babel}}{\renewcommand{\abstractname}{Résumé}\renewcommand{\tablename}{Tableau}\renewcommand{\refname}{Références}}
+\usepackage{lmodern,booktabs,array,amsmath,amssymb,geometry,hyperref,caption,enumitem}
+\geometry{margin=2.4cm}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\setlist{itemsep=2pt}
+\newcommand{\etabli}{\textbf{[Établi]}}
+\newcommand{\plan}{\textbf{[Planifié]}}
+\newcommand{\hyp}{\textbf{[Hypothèse]}}
+\title{\textbf{XP-Cube : audit de calibration orienté cellule\\ de probabilités individuelles agrégées dans un cube OLAP}\\[2pt]
+\large Compte rendu d'avancement et de recherche --- Mini-projet SSAS, sujet~1}
+\author{Syrine Maaref \and Mohamed Aziz Kouch\\ITBS Nabeul}
+\date{7 décembre 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Nous intégrons un modèle d'attrition (jeu IBM HR Analytics, 1\,470 employés, 237 départs) dans un cube SSAS Multidimensionnel et posons la question suivante : \emph{des probabilités individuelles, additionnées le long des hiérarchies du cube, restent-elles fiables au niveau de chaque cellule ?} Nous définissons des mesures additives $N$, $O$, $E$ et l'écart $\Delta=O-E$, puis auditons la calibration cellule par cellule par validation croisée répétée imbriquée (10$\times$5 plis) pour trois algorithmes et quatre politiques de calibration. Résultats principaux : (i) la régression logistique domine RF et GB en Brier (écarts dont l'intervalle bootstrap exclut zéro) ; (ii) une calibration globale (sigmoïde, isotonique) ne change presque rien pour la régression logistique, mais un audit par cellule révèle des écarts importants sur les niveaux \emph{Niveau} et \emph{Ancienneté} que l'ECE global ne montre pas ; (iii) une recalibration régularisée par attributs de cube (CMC) réduit ces écarts sur plusieurs niveaux, sans gain significatif de Brier. Un banc d'essai SQL contre MDX montre des temps équivalents à cette taille (2 à 6~ms). Les limites (jeu unique, petit effectif par cellule, aucune dimension temporelle) sont explicites.
+\end{abstract}
+\noindent Légende : \etabli{} exécuté et vérifié ; \plan{} prévu ; \hyp{} à tester.
+
+\section{État du projet}
+\etabli{} L'entrepôt \texttt{XP\_Cube\_DW} (étoile : \texttt{FactWorkforce} et cinq dimensions, plus \texttt{DimJeu}) et le cube SSAS « XP Cube DW » sont déployés. Un groupe de mesures de prédiction (\texttt{vFactPrediction} : probabilités brute et calibrée) contient 1\,470 scores du modèle champion MLOps, reproduit en lecture seule (AUC identique au registre : 0{,}8368). Les valeurs $N$, $O$, $E$ coïncident en SQL, Python et MDX. Un drapeau \texttt{INSAMPLE}/\texttt{FINAL} interdit d'évaluer un score d'un employé vu à l'entraînement.
+
+\noindent\plan{} Passage du modèle provisoire (split 80/20 MLOps) au split 70/30 du CR3 dans le cube ; \texttt{DefaultMember} sur \texttt{Dim Jeu} ; temps de traitement Full vs Incrémental ; branchement de l'API MLOps.
+
+\noindent Choix assumé : pas de dimension Date. Le jeu IBM est un instantané ; fabriquer des dates simulerait une validation temporelle inexistante.
+
+\section{Revue de littérature ciblée}
+\paragraph{ML et cubes OLAP.} Les \emph{Prediction Cubes} associent un modèle à chaque cellule du cube~\cite{chen2005}. Lamani et al.\ partitionnent le cube en sous-cubes denses puis ajustent des arbres de régression~\cite{lamani2019}. Cuzzocrea et al.\ proposent ClustCube pour l'apprentissage multidimensionnel~\cite{cuzzocrea2024}. Le travail le plus proche est celui de Francia et al.~\cite{francia2026} : un opérateur \emph{predict} estime les valeurs manquantes d'une mesure (prévision, imputation) avec arbres de régression, forêts et séries temporelles ; l'intérêt d'un modèle y est son $R^2$, avec un découpage 80/20 et une recherche aléatoire de 20 configurations par validation croisée à 5 plis. Leurs limites déclarées incluent le temps des séries multivariées, un seul prototype et peu de jeux de données.
+
+\paragraph{Verrou identifié.} Ces travaux prédisent des \emph{valeurs de cellules}. À notre connaissance (revue non exhaustive), aucun ne vérifie si des \emph{probabilités individuelles} s'agrègent correctement le long des hiérarchies, ni ne définit les sous-groupes d'audit par les dimensions du cube.
+
+\paragraph{Calibration de sous-groupes.} La multicalibration exige une calibration simultanée sur une famille de sous-groupes qui se chevauchent. Hansen et al.\ observent sur des données tabulaires, d'images et de langage que les modèles déjà calibrés sont en général assez multicalibrés, et que le post-traitement aide surtout les modèles mal calibrés~\cite{hansen2024}. MCGrad propose un algorithme passant à l'échelle, sans groupes à spécifier à l'avance, utilisé en production chez Meta~\cite{tax2025}. Dans notre cas, les sous-groupes sont donnés \emph{nativement} par les cellules du cube.
+
+\paragraph{Attrition sur IBM HR.} Pavithran et Vadivel (2026) rapportent une baisse du Brier de 0{,}03873 à 0{,}03480 après calibration sigmoïde d'une forêt aléatoire~\cite{pavithran2026}. Alyousef et al.\ (2026) combinent RF, XGBoost et régression logistique (split 80/20, SMOTE/ADASYN) et identifient par SHAP l'interaction niveau$\times$expérience, l'ancienneté totale, les heures supplémentaires et le revenu~\cite{alyousef2026}. Sur ces deux articles, notre lecture (résumés et pages web, non les PDF complets) relève des points que les textes ne précisent pas : place du rééquilibrage SMOTE par rapport à la validation croisée, jeu sur lequel la calibration est apprise, et scores produits pour tous les employés dont ceux de l'entraînement. Ce sont des \emph{points de vigilance à vérifier} dans les PDF, pas des erreurs établies ; notre protocole les verrouille par construction (calibration apprise hors du pli de test, drapeau \texttt{INSAMPLE}).
+
+\section{Méthode}
+\subsection{Mesures du cube}
+Pour une cellule $c$ : $N_c=\sum_{i\in c}1$, $O_c=\sum_{i\in c}y_i$, $E_c=\sum_{i\in c}\hat p_i$, $R_c=E_c/N_c$, $P_c=O_c/N_c$, $\Delta_c=O_c-E_c$. $N,O,E$ sont additives ; les ratios sont des ratios de sommes, donc exacts en roll-up. Une cellule n'est auditée que si $N_c\ge30$ et $E_c\ge5$.
+
+\subsection{Statistique d'audit}
+Sous calibration parfaite, $\mathrm{Var}(O_c)=V_c=\sum_{i\in c}\hat p_i(1-\hat p_i)$ ; on forme $z_c=\Delta_c/\sqrt{V_c}$ et on rapporte $\overline{z^2}$ (attendu $\approx1$), l'écart relatif moyen $\overline{|\Delta_c|/N_c}$ et la part de cellules avec $|z|>1{,}96$ (attendu $\approx5\,\%$). Cette variance ignore l'incertitude d'estimation du modèle : elle surestime légèrement la surdispersion.
+
+\subsection{Protocole}
+Validation croisée stratifiée $5\times10$ sur les 1\,470 employés (graine~42). Dans chaque pli d'entraînement : scores hors-échantillon internes (5 plis) pour apprendre la calibration ; le pli de test n'intervient jamais dans l'apprentissage ni de la calibration. Chaque employé reçoit ainsi une probabilité hors-échantillon par répétition. Modèles : régression logistique (LR, $C=0{,}1$ après grille préalable), forêt aléatoire (300 arbres, profondeur 8), gradient boosting (200 arbres, profondeur 2). Politiques : brute, sigmoïde, isotonique, et \textbf{CMC} (\emph{cube multicalibration}) : régression logistique régularisée ($C=0{,}05$) sur le logit du score et sur des indicatrices des attributs de cube (département, heures sup, niveau, tranche d'ancienneté, déplacement) --- un décalage de log-cotes par attribut avec rétrécissement $L_2$. Références : B0 (taux global du pli) et B1 (taux par département).
+
+\section{Résultats}
+\subsection{Comparaison de modèles au split 70/30 du CR3}
+\etabli{} Apprentissage 1\,029, test 441 (71 départs), 44 variables après encodage (Jia en annonce 49 : écart non élucidé). Seuil 0{,}5, hyperparamètres choisis sur l'apprentissage seul.
+\begin{table}[h]\centering\small
+\begin{tabular}{lrrrrrrr}\toprule
+Modèle & Acc. & Préc. & Rappel & F1 & AUC & PR-AUC & Brier\\\midrule
+Dummy & 0{,}839 & 0 & 0 & 0 & 0{,}500 & 0{,}161 & 0{,}135\\
+LR & 0{,}880 & 0{,}737 & 0{,}394 & 0{,}514 & 0{,}819 & 0{,}618 & 0{,}095\\
+RF & 0{,}832 & 0{,}429 & 0{,}127 & 0{,}196 & 0{,}773 & 0{,}414 & 0{,}117\\
+GB & 0{,}850 & 0{,}581 & 0{,}254 & 0{,}353 & 0{,}779 & 0{,}458 & 0{,}118\\\bottomrule
+\end{tabular}
+\caption{Jeu de test unique (441). IC95 bootstrap de l'AUC de LR : [0{,}751 ; 0{,}877].}
+\end{table}
+Le rappel à 0{,}5 est faible pour tous les modèles (16\,\% de départs) ; le seuil n'est pas adapté au dépistage.
+
+\subsection{Validation croisée répétée imbriquée (1\,470 employés)}
+\etabli{} Moyennes sur 10 répétitions ; les écarts-types entre répétitions ne sont \emph{pas} des erreurs-types (mêmes données).
+\begin{table}[h]\centering\small
+\begin{tabular}{llrrrr}\toprule
+Modèle & Calibration & Brier & Log-loss & AUC & ECE\\\midrule
+LR & brute & 0{,}0937 & 0{,}326 & 0{,}831 & 0{,}029\\
+LR & sigmoïde & 0{,}0940 & 0{,}327 & 0{,}831 & 0{,}028\\
+LR & isotonique & 0{,}0931 & 0{,}321 & 0{,}824 & 0{,}016\\
+LR & CMC & 0{,}0922 & 0{,}318 & 0{,}842 & 0{,}027\\\midrule
+RF & brute & 0{,}1081 & 0{,}359 & 0{,}804 & 0{,}049\\
+RF & sigmoïde & 0{,}1039 & 0{,}349 & 0{,}804 & 0{,}015\\
+GB & brute & 0{,}0994 & 0{,}335 & 0{,}817 & 0{,}023\\
+GB & sigmoïde & 0{,}0990 & 0{,}334 & 0{,}817 & 0{,}017\\\midrule
+B0 & --- & 0{,}1352 & 0{,}442 & 0{,}497 & 0{,}000\\
+B1 & --- & 0{,}1348 & 0{,}440 & 0{,}534 & 0{,}013\\\bottomrule
+\end{tabular}
+\caption{Qualité globale en validation croisée répétée (LR : $C=0{,}1$).}
+\end{table}
+Bootstrap apparié sur les employés (2\,000 tirages), différence de Brier moyenne : LR contre RF $-0{,}0144$ [$-0{,}0202$ ; $-0{,}0090$] ; LR contre GB $-0{,}0058$ [$-0{,}0104$ ; $-0{,}0009$] ; LR brute contre CMC $+0{,}0015$ [$-0{,}0004$ ; $+0{,}0034$] (\emph{non significatif}) ; LR brute contre sigmoïde $-0{,}0003$ [$-0{,}0005$ ; $-0{,}0002$] (la sigmoïde dégrade très légèrement). Pour RF, la calibration sigmoïde réduit nettement l'ECE (0{,}049 $\to$ 0{,}015), conformément à l'idée qu'un modèle mal calibré en profite.
+
+\subsection{Audit de calibration par cellule}
+\etabli{} Écart relatif moyen $\overline{|\Delta_c|/N_c}$ et $\overline{z^2}$ de la LR, par niveau de hiérarchie (moyenne de 10 répétitions ; cellules fiables $N\ge30$, $E\ge5$) :
+\begin{table}[h]\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+ & \multicolumn{3}{c}{$\overline{|\Delta|/N}$} & \multicolumn{3}{c}{$\overline{z^2}$ (attendu $\approx1$)}\\
+Niveau & LR brute & CMC & B1 & LR brute & CMC & B1\\\midrule
+Total & 0{,}001 & 0{,}001 & 0{,}000 & 0{,}02 & 0{,}01 & 0{,}00\\
+Département & 0{,}002 & 0{,}005 & 0{,}001 & 0{,}02 & 0{,}09 & 0{,}00\\
+Heures sup. & 0{,}009 & 0{,}005 & 0{,}100 & 0{,}38 & 0{,}14 & 44{,}8\\
+Niveau & 0{,}037 & 0{,}019 & 0{,}081 & 6{,}13 & 1{,}16 & 17{,}7\\
+Ancienneté & 0{,}021 & 0{,}008 & 0{,}070 & 2{,}50 & 0{,}31 & 16{,}8\\
+Déplacement & 0{,}011 & 0{,}008 & 0{,}061 & 0{,}47 & 0{,}23 & 8{,}2\\
+Poste & 0{,}007 & 0{,}011 & 0{,}087 & 0{,}15 & 0{,}31 & 7{,}3\\
+Dép.$\times$H.sup. & 0{,}010 & 0{,}009 & 0{,}093 & 0{,}20 & 0{,}18 & 17{,}9\\
+Poste$\times$H.sup. & 0{,}032 & 0{,}035 & 0{,}106 & 0{,}79 & 0{,}85 & 11{,}3\\
+Niveau$\times$H.sup. & 0{,}050 & 0{,}038 & 0{,}100 & 5{,}96 & 2{,}17 & 24{,}6\\
+Dép.$\times$Anc. & 0{,}025 & 0{,}012 & 0{,}068 & 1{,}48 & 0{,}45 & 8{,}0\\\bottomrule
+\end{tabular}
+\caption{Audit par niveau. B1 (taux par département) n'est pas calibré sur les dimensions autres que le département : $z^2$ élevé attendu.}
+\end{table}
+
+\paragraph{Lecture.} (1) À l'échelle globale, la LR est quasi parfaitement calibrée (ECE 0{,}029 ; $\overline{z^2}=0{,}02$ au total). (2) Le niveau \emph{Niveau} ($\overline{z^2}=6{,}1$) et le croisement Niveau$\times$H.sup.\ ($6{,}0$) montrent une \emph{mauvaise calibration par cellule} que l'ECE global ne révèle pas ; \emph{Ancienneté} ($2{,}5$) aussi. Une cause plausible, non testée ici, est le rétrécissement de la LR ($C=0{,}1$) sur les variables liées au niveau et à l'ancienneté. (3) La recalibration CMC ramène $\overline{z^2}$ vers 1 sur ces niveaux (Niveau $6{,}1\to1{,}2$, Ancienneté $2{,}5\to0{,}3$, Niveau$\times$H.sup.\ $6{,}0\to2{,}2$) mais ne bouge pas Poste$\times$H.sup.\ et dégrade légèrement Département et Poste en valeur absolue (sur des niveaux déjà bien calibrés). Les valeurs $\overline{z^2}<1$ (0{,}3) indiquent que la CMC, apprise avec ces mêmes attributs, « colle » aux cellules ; avec 4 cellules par niveau, la prudence s'impose.
+
+\paragraph{Ce qui n'est pas établi.} L'amélioration par cellule n'a pas d'intervalle de confiance ; le gain de Brier de la CMC n'est pas significatif ; son gain d'AUC (0{,}831 $\to$ 0{,}842) peut venir en partie d'un meilleur réglage de la régularisation que de la recalibration --- un contrôle (LR avec $C$ optimisé par validation interne) est nécessaire avant toute affirmation. Ces résultats viennent d'un seul jeu (IBM, synthétique/fictif selon la littérature~\cite{pavithran2026,alyousef2026} qui l'utilise comme référence publique).
+
+\subsection{Banc d'essai SQL contre MDX}
+\etabli{} 30 répétitions chaudes par requête, 1\,470 lignes, instance locale SSAS, \texttt{ClearCache} avant la première exécution MDX ; nombre de lignes concordant entre moteurs.
+\begin{table}[h]\centering\small
+\begin{tabular}{lrr}\toprule
+Opération & SQL médiane [Q1--Q3] (ms) & MDX médiane [Q1--Q3] (ms)\\\midrule
+Slice (Test) & 3{,}01 [2{,}62--3{,}72] & 3{,}36 [3{,}21--3{,}86]\\
+Roll-up total & 2{,}46 [2{,}11--2{,}61] & 3{,}53 [3{,}28--3{,}67]\\
+Roll-up département & 4{,}40 [4{,}23--5{,}30] & 3{,}83 [3{,}79--3{,}87]\\
+Drill-down poste & 5{,}75 [5{,}10--7{,}05] & 3{,}98 [3{,}90--4{,}22]\\
+Dice département$\times$jeu & 5{,}79 [5{,}35--6{,}85] & 3{,}95 [3{,}85--4{,}20]\\\bottomrule
+\end{tabular}
+\caption{Temps de réponse. Les écarts sont du même ordre que le surcoût de connexion ; le cache SSAS favorise le MDX chaud.}
+\end{table}
+La mesure froide n'a qu'un échantillon par requête (la première requête MDX atteint 2\,239~ms : démarrage) et n'est pas interprétée. \textbf{Conclusion défendable} : à cette taille SQL et MDX sont équivalents ; l'apport de SSAS est fonctionnel (hiérarchies, mesures additives, \texttt{DefaultMember} contre le double comptage, navigation sans SQL). Un avantage de performance exige un volume multiplié, étiqueté synthétique \plan{}. Pour le contexte, une étude SQLCAT compare ROLAP et MOLAP sur de grands entrepôts~\cite{sqlcat}.
+
+\section{Discussion}
+\paragraph{Apport.} Le cube rend l'audit de multicalibration \emph{opérationnel} : les sous-groupes sont les cellules, l'écart $\Delta$ se lit en roll-up et drill-down, et les mesures additives garantissent la cohérence entre niveaux. Le constat principal est une dissociation entre calibration globale et calibration par cellule, cohérente avec la motivation de la multicalibration~\cite{hansen2024}, mais obtenue ici sur un cas concret de BI.
+
+\paragraph{Limites.} Un seul jeu de 1\,470 lignes ; peu de cellules fiables par niveau (jusqu'à 11 au maximum à plusieurs attributs) ; répétitions de validation croisée non indépendantes ; tranches d'ancienneté de l'audit définies comme $\{0\text{--}2,3\text{--}5,6\text{--}10,11+\}$ années, à aligner sur \texttt{DimAnciennete} ; pas de dimension temporelle donc pas de dérive ; pas de SHAP exécuté (la régression logistique admet des contributions exactes sur l'échelle log-cotes) ; benchmark à 1\,470 lignes non extrapolable.
+
+\section{Suite}
+\begin{enumerate}
+\item Contrôle de la CMC contre une LR dont $C$ est optimisé ; intervalles de confiance sur $\overline{z^2}$ par rééchantillonnage d'employés.
+\item Charger dans le cube les scores hors-échantillon (OOF) de la politique retenue, avec \texttt{ScoreOrigine=OOF}, plus le split 70/30 et \texttt{DefaultMember}.
+\item Mesurer le temps de traitement du cube (Full, Incrémental) avec et sans le groupe de prédiction ; jeu synthétique multiplié pour l'étude d'échelle.
+\item Lire en entier les PDF cités et lever les points de vigilance du \S2.
+\item Rédiger l'article IMRAD (IEEE/Springer) à partir de ce compte rendu.
+\end{enumerate}
+
+\begin{thebibliography}{99}\small
+\bibitem{francia2026} M.~Francia, S.~Rizzi, M.~Golfarelli, P.~Marcel, \emph{Predicting multidimensional cubes through intentional analytics}, Information Systems 136, 102628, 2026. DOI 10.1016/j.is.2025.102628.
+\bibitem{chen2005} B.-C.~Chen, L.~Chen, Y.~Lin, R.~Ramakrishnan, \emph{Prediction Cubes}, VLDB, 2005.
+\bibitem{lamani2019} A.~Lamani, B.~Erraha, M.~Elkyal, A.~Sair, \emph{Data mining techniques application for prediction in OLAP cube}, IJECE, 2019.
+\bibitem{cuzzocrea2024} A.~Cuzzocrea, C.~Gallo, M.~A.~Mastratisi, \emph{Empowering Multidimensional Machine Learning over Cloud-Enabled Big Data Infrastructures with ClustCube}, SCITEPRESS, 2024.
+\bibitem{hansen2024} D.~Hansen, S.~Devic, P.~Nakkiran, V.~Sharan, \emph{When is Multicalibration Post-Processing Necessary?}, arXiv:2406.06487, 2024.
+\bibitem{tax2025} N.~Tax et al., \emph{MCGrad: Multicalibration at Web Scale}, arXiv:2509.19884, 2025.
+\bibitem{pavithran2026} M.~S.~Pavithran, S.~M.~Vadivel, \emph{Explainable attrition risk scoring for managerial retention decisions in human resource analytics}, Frontiers in Big Data 8:1699561, 2026. DOI 10.3389/fdata.2025.1699561.
+\bibitem{alyousef2026} M.~I.~Alyousef, \emph{et al.}, \emph{A Hybrid Predictive Model for Employee Turnover: Integrating Ensemble Learning and Feature-Driven Insights from IBM HR Analytics}, Information 17(2), 208, 2026. DOI 10.3390/info17020208.
+\bibitem{sqlcat} D.~Lee, K.~Unkroth, \emph{Analysis Services ROLAP for SQL Server Data Warehouses}, SQLCAT, Microsoft.
+\end{thebibliography}
+\end{document}
