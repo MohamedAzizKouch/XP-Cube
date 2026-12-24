@@ -1,0 +1,79 @@
+\documentclass[runningheads]{llncs}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\thetable}{S\arabic{table}}
+\begin{document}
+\title{Supplementary Material\\ Do Summed Probabilities Add Up? Auditing and Repairing the Calibration of Predictive Measures along OLAP Hierarchies}
+\titlerunning{Supplementary material}
+\author{Syrine Maaref \and Mohamed Aziz Kouch}
+\authorrunning{S. Maaref and M. A. Kouch}
+\institute{ITBS -- Information Technology \& Business School, Nabeul, Tunisia}
+\maketitle
+
+This document gives the complete tables summarized in the paper. All values are produced by \texttt{etude2/tables.py} from the raw outputs of the replication package (\texttt{github.com/syrinemrf/XP-Cube}).
+
+\begin{table}[h]
+\centering
+\caption{Audit on real data, all models. Global metrics on pooled out-of-fold scores; cell metrics fold by fold, except the column ``pooled''. Means over 10 (IBM HR), 3 (HR\_comma\_sep) and 10 (Saudi) repetitions.}
+\scriptsize\setlength\tabcolsep{2.1pt}
+\begin{tabular}{@{}lccc ccc cc cc@{}}
+\toprule
+& \multicolumn{3}{c}{Global} & \multicolumn{3}{c}{Levels $\mathcal A$} & \multicolumn{2}{c}{Crossings $X$} & \multicolumn{2}{c}{Reserved $R$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
+Model & Brier & AUC & ECE & MAE & $\varphi$ & $\varphi$ pooled & MAE & $\varphi$ & MAE & $\varphi$ \\
+\midrule
+\csname @@input\endcsname gen/tab_reel.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{True cell error $\mathrm{TCE}$ (points of rate, fold-wise; 100 replications on IBM HR, 30 on HR\_comma\_sep and Saudi). Columns 4--9: $\mathrm{TCE}_{\mathcal A}$ after each post-processing; last column: $\mathrm{TCE}_X$ after CMC / after MCB.}
+\scriptsize\setlength\tabcolsep{3.2pt}
+\begin{tabular}{@{}lll cccccc c@{}}
+\toprule
+Data & World & Base & none & Platt & Iso. & CMC & CMC-np & MCB & $X$: CMC / MCB \\
+\midrule
+\csname @@input\endcsname gen/tab_sim.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Confusion matrices at the threshold 0.5 (mean counts per repetition).}
+\scriptsize\setlength\tabcolsep{5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Data & Model & TN & FP & FN & TP \\
+\midrule
+\csname @@input\endcsname gen/tab_confusion.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{SSAS processing time (ms; median [Q1--Q3]) against the fact-table size. Each run is preceded by a full processing that puts the cube in the same state; scenarios are interleaved.}
+\scriptsize\setlength\tabcolsep{1.6pt}
+\csname @@input\endcsname gen/tab_scale.tex
+\end{table}
+\begin{table}[h]
+\centering
+\caption{Response time of five OLAP operations, median [Q1--Q3] in ms over 30 warm repetitions, IBM HR cube (1\,470 rows).}
+\scriptsize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Operation & SQL (star schema) & MDX (SSAS) \\
+\midrule
+Slice (test set) & 2.87 [2.62--3.72] & 3.36 [3.20--3.85] \\
+Roll-up to total & 2.45 [2.09--2.60] & 3.46 [3.25--3.66] \\
+Roll-up to department & 4.37 [4.23--5.22] & 3.82 [3.79--3.87] \\
+Drill-down to job role & 5.64 [5.08--6.92] & 3.97 [3.88--4.20] \\
+Dice department $\times$ set & 5.79 [5.34--6.82] & 3.93 [3.84--4.20] \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

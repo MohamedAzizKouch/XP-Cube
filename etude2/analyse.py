@@ -182,7 +182,11 @@ pd.DataFrame(cls_rows).to_csv(os.path.join(OUT, "classification.csv"), index=Fal
 
 # ------------------------------------------------------------------ Holm sur H1-H5, séparément pour chaque version
 out = []
-for ver, Hd in pd.DataFrame(H).groupby("ver"):
+HH = pd.DataFrame(H)
+EX = HH[~HH.data.isin(["ibm", "comma"])]          # jeux ajoutés après le préenregistrement : exploratoires, hors Holm
+for _, r in EX.iterrows():
+    res[f"{r.data}_explo_{r.h}_{r.world}_{'perfold' if r.ver.startswith('par') else 'pooled'}"] = r.drop(["ver"]).to_dict()
+for ver, Hd in HH[HH.data.isin(["ibm", "comma"])].groupby("ver"):
     Hd = Hd.sort_values("p_one").reset_index(drop=True); m = len(Hd)
     Hd["p_holm"] = np.minimum(np.maximum.accumulate([(m - i) * p for i, p in enumerate(Hd.p_one)]), 1)
     Hd["verdict"] = np.where(Hd.p_holm < 0.05, "confirmée", "non confirmée"); Hd["m_tests"] = m; out.append(Hd)

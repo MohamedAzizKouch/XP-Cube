@@ -130,3 +130,16 @@ for data, lab in [("ibm", "IBM HR"), ("comma", "HR\\_comma\\_sep"), ("saudi", "S
         rows.append(f"{lab} & {NAME[(b, q)]} & {m[0]:.0f} & {m[1]:.0f} & {m[2]:.0f} & {m[3]:.0f} \\\\"); lab = ""
     rows.append("\\midrule")
 emit("tab_confusion.tex", "\n".join(rows[:-1]))
+
+# ---- tableau réel condensé pour l'article (le complet va dans le supplément)
+MAIN = [("LR-lin", "none"), ("LR-lin", "Platt"), ("LR-lin", "CMC"), ("LR-lin", "MCB"), ("LR-cat", "none"), ("GBM", "none"), ("GBM", "Platt"), ("GBM", "CMC"), ("ref", "B1-MDX")]
+rows = []
+for data, lab in [("ibm", "IBM HR"), ("comma", "HR\\_comma\\_sep"), ("saudi", "Saudi (real)")]:
+    first = True
+    for key in MAIN:
+        r = re_[(re_.data == data) & (re_.base == key[0]) & (re_.post == key[1])]
+        if r.empty: continue
+        r = r.iloc[0]
+        rows.append(f"{lab if first else ''} & {NAME[key]} & {f3(r.auc)} & {f3(r.ece)} & {f3(r.MAE_A_f)} & {f2(r.phi_A_f)} & {f2(r.phi_A)} & {f2(r.phi_X_f)} & {f2(r.phi_R_f)} \\\\"); first = False
+    rows.append("\\midrule")
+emit("tab_reel_main.tex", "\n".join(rows[:-1]))

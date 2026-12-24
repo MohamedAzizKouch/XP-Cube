@@ -32,8 +32,9 @@ $S = [ordered]@{
 }
 function Run([string]$xmla) {
   $c = $ac.CreateCommand(); $c.CommandText = $xmla
-  $sw = [Diagnostics.Stopwatch]::StartNew(); $r = $c.ExecuteXmlReader(); $txt = ""; while ($r.Read()) { if ($r.NodeType -eq "Text") { $txt += $r.Value } }; $r.Close(); $sw.Stop()
-  if ($txt -match "Error|Erreur") { throw "XMLA : $txt" }
+  $sw = [Diagnostics.Stopwatch]::StartNew(); $r = $c.ExecuteXmlReader(); [void]$r.MoveToContent(); $xml = $r.ReadOuterXml(); $r.Close(); $sw.Stop()
+  # les erreurs XMLA arrivent en attributs (<Error ... Description="...">) : on contrôle tout le XML de la réponse
+  if ($xml -match "<Error\b") { throw ("XMLA : " + ([regex]::Matches($xml, 'Description="([^"]*)"') | Select-Object -First 3 | ForEach-Object { $_.Groups[1].Value }) -join " | ") }
   return $sw.Elapsed.TotalMilliseconds
 }
 $null = Run $S.FULL_DB   # échauffement (cube dans un état traité connu)

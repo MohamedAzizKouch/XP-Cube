@@ -1,30 +1,17 @@
 \section{Results}\label{sec:results}
 
 \subsection{Global performance of the three algorithms}
-Table~\ref{tab:classif} gives the usual classification metrics, averaged over repetitions of the outer cross-validation, and Table~\ref{tab:confusion} the corresponding confusion matrices; Fig.~\ref{fig:roc} shows the ROC curves. The two data sets behave very differently. On IBM HR, the three algorithms are close (AUC 0.81--0.86): the retrained logistic regression LR-cat is best, and the gradient-boosting model is worst, as often reported on this small data set~\cite{jia2026explainable}. On HR\_comma\_sep, GBM is almost perfect (AUC 0.987, $F_1$ 0.95) while LR-lin, with ordinal attributes coded as integers, misses most departures (recall 0.19). The MDX reference B1, the departmental rate of the training fold, has no discriminating power (AUC 0.50--0.53) and predicts nobody as leaving: it is what a cube can compute without imported scores. At the 0.5 threshold, global recalibration (Platt) leaves the LR-lin ranking unchanged by construction; CMC raises its AUC from 0.821 to 0.929 on HR\_comma\_sep, i.e. to the level of the retrained LR-cat (0.933), because its offsets add exactly the information that LR-lin cannot represent.
+Table~\ref{tab:classif} gives the usual classification metrics, averaged over repetitions of the outer cross-validation, and Fig.~\ref{fig:roc} the ROC curves; confusion matrices are in the supplementary material. The three data sets behave differently. On IBM HR the algorithms are close (AUC 0.81--0.86), the retrained logistic regression LR-cat is best and the gradient-boosting model worst, as often reported on this small data set~\cite{jia2026explainable}. On HR\_comma\_sep, GBM is almost perfect (AUC 0.987, $F_1$ 0.95) while LR-lin, with ordinal attributes coded as integers, misses most departures (recall 0.19). On the real Saudi survey the three are within 0.015 of AUC (0.89--0.91). The MDX reference B1, the departmental rate of the training fold, has little discriminating power (AUC 0.50--0.63) and predicts nobody as leaving: it is what a cube can compute without imported scores. Global recalibration (Platt) leaves the ranking unchanged by construction; CMC raises the AUC of LR-lin on HR\_comma\_sep from 0.821 to 0.929, the level of the retrained LR-cat (0.933), because its offsets add exactly the information that LR-lin cannot represent.
 
 \begin{table}[t]
 \centering
-\caption{Classification at the threshold 0.5 (means over 10 and 3 repetitions of 5-fold cross-validation; AUC $\pm$ standard deviation over repetitions). B1 is the MDX baseline.}\label{tab:classif}
+\caption{Classification at the threshold 0.5 (means over 10, 3 and 10 repetitions of 5-fold cross-validation; AUC $\pm$ standard deviation over repetitions). B1 is the MDX baseline.}\label{tab:classif}
 \scriptsize\setlength\tabcolsep{4pt}
 \begin{tabular}{@{}llccccc@{}}
 \toprule
 Data & Model & Accuracy & Precision & Recall & $F_1$ & AUC \\
 \midrule
-\csname @@input\endcsname gen/tab_classif.tex 
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[t]
-\centering
-\caption{Confusion matrices at the threshold 0.5 (mean counts per repetition; TN, FP, FN, TP).}\label{tab:confusion}
-\scriptsize\setlength\tabcolsep{5pt}
-\begin{tabular}{@{}llrrrr@{}}
-\toprule
-Data & Model & TN & FP & FN & TP \\
-\midrule
-\csname @@input\endcsname gen/tab_confusion.tex 
+\csname @@input\endcsname gen/tab_classif.tex
 \bottomrule
 \end{tabular}
 \end{table}
@@ -32,44 +19,47 @@ Data & Model & TN & FP & FN & TP \\
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1, horizontal sep=12mm},
-  width=5.6cm, height=5.0cm, xmin=0, xmax=1, ymin=0, ymax=1,
-  xlabel={False positive rate}, ylabel={True positive rate},
-  tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize},
+\begin{groupplot}[group style={group size=3 by 1, horizontal sep=5mm, yticklabels at=edge left},
+  width=4.55cm, height=4.4cm, xmin=0, xmax=1, ymin=0, ymax=1,
+  xlabel={False positive rate}, tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize},
   grid=major, grid style={gray!20}, legend style={font=\tiny, at={(0.97,0.03)}, anchor=south east, draw=none, fill=white, fill opacity=0.8, text opacity=1}]
-\nextgroupplot[title={IBM HR (repetition 0)}]
+\nextgroupplot[title={IBM HR}, ylabel={True positive rate}]
 \addplot[gray!60, dashed, forget plot] coordinates {(0,0) (1,1)};
 \addplot[serA, thick] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_ibm_LR-lin_none.csv}};
 \addplot[serB, thick, densely dashed] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_ibm_LR-cat_none.csv}};
 \addplot[serC, thick, densely dotted] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_ibm_GBM_none.csv}};
 \legend{LR-lin, LR-cat, GBM}
-\nextgroupplot[title={HR\_comma\_sep (repetition 0)}, ylabel={}]
+\nextgroupplot[title={HR\_comma\_sep}]
 \addplot[gray!60, dashed, forget plot] coordinates {(0,0) (1,1)};
 \addplot[serA, thick] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_comma_LR-lin_none.csv}};
 \addplot[serB, thick, densely dashed] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_comma_LR-cat_none.csv}};
 \addplot[serC, thick, densely dotted] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_comma_GBM_none.csv}};
-\legend{LR-lin, LR-cat, GBM}
+\nextgroupplot[title={Saudi (real survey)}]
+\addplot[gray!60, dashed, forget plot] coordinates {(0,0) (1,1)};
+\addplot[serA, thick] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_saudi_LR-lin_none.csv}};
+\addplot[serB, thick, densely dashed] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_saudi_LR-cat_none.csv}};
+\addplot[serC, thick, densely dotted] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_saudi_GBM_none.csv}};
 \end{groupplot}
 \end{tikzpicture}
-\caption{ROC curves of the three algorithms on out-of-fold scores.}\label{fig:roc}
+\caption{ROC curves of the three algorithms on out-of-fold scores (repetition 0).}\label{fig:roc}
 \end{figure}
 
 \subsection{Cell-level audit on real data}
-Table~\ref{tab:real} is the central result on real data. Global metrics hide large cell errors. On HR\_comma\_sep, LR-lin has an ECE of 0.038, yet its expected counts are wrong by 7.5 points of rate on average over the cube's members ($\mathrm{MAE}_{\mathcal A}=0.075$) and the dispersion is $\varphi_{\mathcal A}=22$ instead of about one. Platt and isotonic regression leave these errors unchanged ($\varphi_{\mathcal A}=22$ and 20), as Proposition~\ref{prop:cmc} predicts for any recalibration that depends on the score alone. CMC divides the cell error by five on the members it uses (0.016, $\varphi_{\mathcal A}=1.36$) and also reduces the error on crossings ($\varphi_X$ from 24 to 5.4) and on the reserved attributes it never saw ($\varphi_R$ from 22 to 12); MCB, which also uses the crossings, brings $\varphi_X$ down to 1.7. GBM is already calibrated in the cells on this data set ($\varphi\approx1.1$ everywhere), and no recalibrator improves it.
+Table~\ref{tab:real} is the central result on real data. Global metrics hide large cell errors. On HR\_comma\_sep, LR-lin has an ECE of 0.038, yet its expected counts are wrong by 7.5 points of rate on average over the cube's members ($\mathrm{MAE}_{\mathcal A}=0.075$), with a dispersion $\varphi_{\mathcal A}=22$ instead of about one. Platt scaling leaves this unchanged ($\varphi_{\mathcal A}=22$; isotonic regression 20), as Proposition~\ref{prop:cmc} predicts for any recalibration that depends on the score alone. CMC divides the cell error by five on the members it uses (0.016, $\varphi_{\mathcal A}=1.36$) and also reduces it on crossings ($\varphi_X$ from 24 to 5.4) and on the reserved attributes it never saw ($\varphi_R$ from 22 to 12); MCB, which also uses the crossings, brings $\varphi_X$ down to 1.7. GBM is already calibrated in the cells of this data set ($\varphi\approx1.1$), and no recalibrator improves it. On IBM HR, LR-lin is close to cell-calibrated ($\varphi_{\mathcal A}=1.18$) and CMC lowers $\mathrm{MAE}_{\mathcal A}$ from 0.030 to 0.025; the poorly calibrated model is GBM ($\varphi_{\mathcal A}=2.73$), which CMC repairs (0.82) better than Platt (1.15). On the real Saudi survey every model is nearly cell-calibrated ($\varphi_{\mathcal A}$ 1.1--1.3), and post-processing changes little ($\mathrm{MAE}_{\mathcal A}$ 0.039--0.041): its cube members carry little signal that the survey answers do not already contain.
 
-On IBM HR the errors are smaller and the cells are fewer and smaller. LR-lin is close to cell-calibrated ($\varphi_{\mathcal A}=1.18$); CMC lowers $\mathrm{MAE}_{\mathcal A}$ from 0.030 to 0.025. The poorly calibrated model is GBM ($\varphi_{\mathcal A}=2.73$, $\varphi_R=2.70$), and there CMC (0.82) does better than Platt (1.15) and isotonic regression (1.15) on the cube's members, while Platt is enough on the reserved attributes. The column ``pooled'' of Table~\ref{tab:real} illustrates Proposition~\ref{prop:oof}: for LR-cat and CMC the pooled audit returns $\varphi_{\mathcal A}$ between 0.01 and 0.29, which would wrongly suggest calibration much better than chance allows, while the fold-wise audit gives values between 0.87 and 1.36.
+The column ``pooled'' of Table~\ref{tab:real} illustrates Proposition~\ref{prop:oof} on all three data sets: for LR-cat the pooled audit returns $\varphi_{\mathcal A}$ of 0.05, 0.01 and 0.05, which would suggest calibration far better than chance allows, while the fold-wise audit gives 0.92, 1.33 and 1.30. The effect is strongest for models that contain an indicator of the cell (LR-cat, CMC) and weakest for GBM, as the proposition implies.
 
 \begin{table}[t]
 \centering
-\caption{Audit on real data. Global metrics on pooled out-of-fold scores; cell metrics computed fold by fold (Sect.~\ref{sec:oof}), except the column ``pooled''. $\mathcal A$: recalibration levels; $X$: crossings; $R$: reserved attributes never used by a recalibrator. Calibrated cells give $\varphi\approx1$.}\label{tab:real}
-\scriptsize\setlength\tabcolsep{2.6pt}
-\begin{tabular}{@{}lccc ccc cc cc@{}}
+\caption{Audit on real data (excerpt; all models and the MAE of crossings and reserved levels in the supplementary material). AUC and ECE on pooled out-of-fold scores; cell metrics fold by fold (Sect.~\ref{sec:oof}), except the column ``pooled''. $\mathcal A$: recalibration levels; $X$: crossings; $R$: reserved attributes never used by a recalibrator. A calibrated model gives $\varphi\approx1$.}\label{tab:real}
+\scriptsize\setlength\tabcolsep{3.2pt}
+\begin{tabular}{@{}llcc ccc cc@{}}
 \toprule
-& \multicolumn{3}{c}{Global} & \multicolumn{3}{c}{Levels $\mathcal A$} & \multicolumn{2}{c}{Crossings $X$} & \multicolumn{2}{c}{Reserved $R$} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
-Model & Brier & AUC & ECE & MAE & $\varphi$ & $\varphi$ pooled & MAE & $\varphi$ & MAE & $\varphi$ \\
+& & \multicolumn{2}{c}{Global} & \multicolumn{3}{c}{Levels $\mathcal A$} & $X$ & $R$ \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-8}\cmidrule(l){9-9}
+Data & Model & AUC & ECE & MAE & $\varphi$ & $\varphi$ pooled & $\varphi$ & $\varphi$ \\
 \midrule
-\csname @@input\endcsname gen/tab_reel.tex 
+\csname @@input\endcsname gen/tab_reel_main.tex
 \bottomrule
 \end{tabular}
 \end{table}
@@ -100,57 +90,32 @@ Figure~\ref{fig:funnel} shows the corresponding cube view for one fold of HR\_co
 \end{figure}
 
 \subsection{Semi-synthetic worlds}
-Table~\ref{tab:sim} reports the true cell error, which compares expected counts with the true totals $T_c$ rather than with noisy observed counts. In the null world W-lin all methods are equivalent on both data sets (1.36--1.51 points on IBM HR, 0.65--0.73 on HR\_comma\_sep), so cube-aware recalibration costs little when it is not needed; CMC without shrinkage (CMC-np) costs more on the small IBM HR cells (1.51 against 1.37), which justifies the ridge penalty. When cube members carry signal that the model misses (W-cat), Platt and isotonic regression do not reduce the error, while CMC removes most of it: from 7.4 to 0.71 points on HR\_comma\_sep and from 2.2 to 1.5 on IBM HR, close to the retrained LR-cat (0.65 and 1.40). With an interaction on one crossing (W-int), MCB repairs the crossings better than CMC on HR\_comma\_sep (1.94 against 2.47 points) but worse on IBM HR (2.35 against 1.95), where the crossing cells have only a few dozen individuals per fold and the boosting rounds overfit them. In W-gbm, the GBM itself is the most miscalibrated model in the cells of its own world (3.86 points), and CMC is the best repair (2.13), better than Platt (2.61) and MCB (2.93).
+Figure~\ref{fig:bars} summarizes the true cell error, which compares expected counts with the true totals $T_c$ rather than with noisy observed counts (full table in the supplementary material). In the null world W-lin all methods are equivalent (1.36--1.48 points on IBM HR, 0.65--0.89 on HR\_comma\_sep, 1.70--1.98 on Saudi), so cube-aware recalibration costs little when it is not needed; CMC without shrinkage (CMC-np) costs more on the small IBM HR cells (1.51 against 1.37), which justifies the ridge penalty. When cube members carry signal that the model misses (W-cat), Platt scaling does not reduce the error while CMC removes most of it: from 7.4 to 0.71 points on HR\_comma\_sep and from 2.2 to 1.5 on IBM HR, close to the retrained LR-cat (0.65 and 1.40). On Saudi, where LR-lin already contains the nominal members and W-cat differs from it only through ordinal levels, the gain is small (2.47 to 2.27). With an interaction on one crossing (W-int), MCB repairs the crossings better than CMC on HR\_comma\_sep (1.94 against 2.47 points) but worse on IBM HR (2.35 against 1.95) and no better on Saudi (2.74 against 2.67), where the crossing cells have only a few dozen individuals per fold and the boosting rounds overfit them. In W-gbm, the GBM itself is the most miscalibrated model in the cells of its own world (3.86 points), and CMC is the best repair (2.13), better than Platt (2.61) and MCB (2.93).
 
-\begin{table}[t]
-\centering
-\caption{True cell error $\mathrm{TCE}$ (points of rate, fold-wise, mean over 100 replications on IBM HR and 30 on HR\_comma\_sep). Columns 4--9: $\mathrm{TCE}_{\mathcal A}$ after each post-processing; last column: $\mathrm{TCE}_X$ after CMC / after MCB.}\label{tab:sim}
-\scriptsize\setlength\tabcolsep{3.2pt}
-\begin{tabular}{@{}lll cccccc c@{}}
-\toprule
-Data & World & Base & none & Platt & Iso. & CMC & CMC-np & MCB & $X$: CMC / MCB \\
-\midrule
-\csname @@input\endcsname gen/tab_sim.tex 
-\bottomrule
-\end{tabular}
-\end{table}
+\input{fig_bars}
 
 \subsection{Preregistered hypotheses}
-Table~\ref{tab:hyp} gives the ten confirmatory tests in both versions. Eight of ten are confirmed, with the same verdicts in both. \textbf{H1} (CMC beats Platt on the cube's members when they carry signal) holds in all four worlds, with error ratios of 0.10 on HR\_comma\_sep and about 0.7 on IBM HR. \textbf{H2} (non-inferiority in the null world) holds on IBM HR but not on HR\_comma\_sep, where CMC is 12\,\% worse than Platt, above the 10\,\% margin, although the absolute difference is only 0.02 points. \textbf{H3} (MCB beats CMC on crossings) holds on HR\_comma\_sep and fails on IBM HR, where MCB is 20\,\% worse. \textbf{H4} and \textbf{H5} hold on real HR\_comma\_sep: CMC divides the cell error on the members by five and also reduces it on the reserved attributes (ratio 0.58). On IBM HR, used for discovery, the same contrasts are exploratory and go in the same direction ($\mathrm{MAE}_{\mathcal A}$ ratio 0.84 for H4, interval excluding zero; ratio 0.99 for H5).
+Table~\ref{tab:hyp} gives the ten confirmatory tests in both versions. Eight of ten are confirmed, with the same verdicts in both. \textbf{H1} (CMC beats Platt on the cube's members when they carry signal) holds in all four worlds, with error ratios of 0.10 on HR\_comma\_sep and about 0.7 on IBM HR. \textbf{H2} (non-inferiority in the null world) holds on IBM HR but not on HR\_comma\_sep, where CMC is 12\,\% worse than Platt, above the 10\,\% margin, although the absolute difference is only 0.02 points. \textbf{H3} (MCB beats CMC on crossings) holds on HR\_comma\_sep and fails on IBM HR, where MCB is 20\,\% worse. \textbf{H4} and \textbf{H5} hold on real HR\_comma\_sep: CMC divides the cell error on the members by five and also reduces it on the reserved attributes (ratio 0.58). The same contrasts are exploratory on IBM HR, used for discovery, and on Saudi, added after preregistration. On IBM HR they go in the same direction (H4 ratio 0.84, interval excluding zero). On Saudi the simulated contrasts reproduce H1 and H2 (ratios 0.92 and 0.98) and the failure of H3 (1.03), while on its real data CMC and Platt are equivalent on the members (ratio 0.98, interval including zero).
 
 \begin{table}[t]
 \centering
-\caption{Preregistered hypotheses (one-sided; Holm correction over the ten tests of each version). Difference in points of rate (CMC $-$ Platt, or MCB $-$ CMC for H3), 95\,\% interval, ratio of the two errors, Holm-adjusted $p$-value. Real-data intervals are basic bootstrap intervals.}\label{tab:hyp}
+\caption{Preregistered hypotheses (one-sided; Holm correction over the ten tests of each version). Difference in points of rate (CMC $-$ Platt, or MCB $-$ CMC for H3; for H2 and H5, CMC $-1.10\times$Platt), 95\,\% interval, ratio of the two errors, Holm-adjusted $p$-value. Real-data intervals are basic bootstrap intervals (2\,000 draws).}\label{tab:hyp}
 \scriptsize\setlength\tabcolsep{4pt}
 \begin{tabular}{@{}lllrcccc@{}}
 \toprule
 H & Data & World & Diff. & 95\,\% interval & Ratio & $p_{\text{Holm}}$ & Confirmed \\
 \midrule
-\csname @@input\endcsname gen/tab_hyp.tex 
+\csname @@input\endcsname gen/tab_hyp.tex
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Reliability of the audit.} In the null world W-lin, the fold-wise audit with Benjamini--Hochberg correction raises on average 0.14 false flags per replication on IBM HR (about 980 fold-cells tested) and 0.27 on HR\_comma\_sep (about 2\,100). Its power depends on cell size. On HR\_comma\_sep in W-cat, it flags 62\,\% of the fold-cells whose true error exceeds two points under Platt scaling (174 of 280), with three false flags. On IBM HR, with about 290 test individuals per fold, it flags less than 1\,\% of them: a two-point error in a cell of 50 employees is far below the noise of the observed counts. A cube with fewer than a few thousand individuals can display predictive measures, but cannot certify them cell by cell; on such data, simulation or pooling over time is needed.
+\paragraph{Reliability of the audit.} In the null world W-lin, the fold-wise audit with Benjamini--Hochberg correction raises on average 0.14 false flags per replication on IBM HR (about 200 auditable fold-cells, summed over the five folds), 0.27 on HR\_comma\_sep (about 420) and 0.27 on Saudi (about 120). Its power depends on cell size. On HR\_comma\_sep in W-cat it flags 62\,\% of the fold-cells whose true error exceeds two points under Platt scaling (174 of 280), with three false flags. On IBM HR and Saudi, with about 240--290 test individuals per fold, it flags about 1\,\% of them: a two-point error in a cell of 50 employees is far below the noise of the observed counts. A cube with fewer than a few thousand individuals can display predictive measures, but cannot certify them cell by cell; on such data, simulation or pooling over time is needed.
 
-\paragraph{Retraining versus recalibrating.} The retrained model LR-cat is the natural competitor of CMC. On real HR\_comma\_sep, its fold-wise cell error on the members is lower by only 0.07 points (95\,\% interval [0.02; 0.13]); on IBM HR the difference is 0.03 points ([$-$0.08; 0.14]). Post-hoc repair with the cube's dimensions thus recovers almost all of what retraining would bring, without touching the model, which matters when the model is owned by another team or validated once for regulatory reasons.
+\paragraph{Retraining versus recalibrating.} The retrained model LR-cat is the natural competitor of CMC. On real HR\_comma\_sep its fold-wise cell error on the members is lower by only 0.07 points (95\,\% interval [0.02; 0.13]); on IBM HR and Saudi the differences are 0.03 ([$-$0.08; 0.14]) and 0.01 points ([$-$0.25; 0.30]). Post-hoc repair with the cube's dimensions thus recovers almost all of what retraining would bring, without touching the model, which matters when the model is owned by another team or validated once for regulatory reasons.
 
 \subsection{SSAS implementation}
-The four measures and the policy dimension were implemented in SSAS Multidimensional on IBM HR, with the scripts of the replication package (star schema, fact table keyed by employee and policy, MDX members for $z$, $\varphi$, the funnel band and B1). Roll-up exactness was checked by comparing every cube cell with a Python recomputation from rows. Table~\ref{tab:bench} compares the response time of five OLAP operations in MDX with the equivalent SQL on the relational star (30 warm repetitions). At 1\,470 rows both engines answer in 2--6\,ms; the benefit of the cube is functional (hierarchies, additive measures, no double counting, navigation without SQL), not speed. Processing time of the cube (Full against incremental processing, with and without the predictive measure group) is scripted in the replication package but was not measured for this version.
+The predictive measure group was implemented in SSAS Multidimensional on IBM HR with the scripts of the replication package. Its scores come from the production pipeline of a companion MLOps project, retrained on the cube's training partition. The study's eight policies are loaded in the fact table of Fig.~\ref{fig:star}, one row per employee, policy and fold. \emph{Exactness.} For the seven model policies and the five job levels, $N$, $O$, $E$, $V$ and $z$ computed by SQL on the warehouse equal the Python values to within $10^{-8}$ (rounding of the stored scores), and the cube's totals of the MLOps scores equal the warehouse's, per data set partition, as returned by MDX. \emph{Query time.} At 1\,470 rows, MDX and the equivalent SQL on the star schema answer five OLAP operations (slice, roll-up, drill-down, dice) in 2--6\,ms (supplementary Table~S5). \emph{Processing time.} To study scale, the warehouse and the cube were cloned with every employee replicated 10, 100 and 1\,000 times. The dimensions were kept and the facts reached 1.47 million rows per measure group. Figure~\ref{fig:scale} shows that the predictive measure group costs about as much to process as the descriptive one. Below about $10^5$ rows a full processing is dominated by the dimensions (1.2\,s), so refreshing the scores alone is ten times cheaper (0.12 against 1.25\,s). At 1.47 million rows, refreshing the predictive partition (4.0\,s) costs about as much as processing it fully (4.4\,s), and it saves only the dimensions and the descriptive facts (6.1\,s for the whole database). A true append (\textsf{ProcessAdd} of a new batch of scores) would be needed for sub-linear refresh.
 
-\begin{table}[t]
-\centering
-\caption{Response time of five OLAP operations, median [Q1--Q3] in ms over 30 warm repetitions, IBM HR cube (1\,470 rows).}\label{tab:bench}
-\scriptsize
-\begin{tabular}{@{}lcc@{}}
-\toprule
-Operation & SQL (star schema) & MDX (SSAS) \\
-\midrule
-Slice (test set) & 2.87 [2.62--3.72] & 3.36 [3.20--3.85] \\
-Roll-up to total & 2.45 [2.09--2.60] & 3.46 [3.25--3.66] \\
-Roll-up to department & 4.37 [4.23--5.22] & 3.82 [3.79--3.87] \\
-Drill-down to job role & 5.64 [5.08--6.92] & 3.97 [3.88--4.20] \\
-Dice department $\times$ set & 5.79 [5.34--6.82] & 3.93 [3.84--4.20] \\
-\bottomrule
-\end{tabular}
-\end{table}
+
+\input{fig_scale}

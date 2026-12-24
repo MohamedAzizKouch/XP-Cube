@@ -15,7 +15,8 @@
 \usepackage{orcidlink}
 \renewcommand\UrlFont{\color{blue}\rmfamily}
 \newcommand{\gen}[1]{gen/#1}
-\definecolor{serA}{HTML}{257DE0}\definecolor{serB}{HTML}{F47230}\definecolor{serC}{HTML}{00B894}
+\definecolor{serA}{HTML}{257DE0}\definecolor{serB}{HTML}{F47230}\definecolor{serC}{HTML}{00B894}\definecolor{serD}{HTML}{F2A600}
+\pgfplotsset{discard if not/.style 2 args={x filter/.append code={\edef\tempa{\thisrow{#1}}\edef\tempb{#2}\ifx\tempa\tempb\else\def\pgfmathresult{inf}\fi}}}
 
 \begin{document}
 \title{Do Summed Probabilities Add Up?\\ Auditing and Repairing the Calibration of Predictive Measures along OLAP Hierarchies}

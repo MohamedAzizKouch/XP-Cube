@@ -8,7 +8,7 @@ On intègre un modèle d'attrition des employés dans un cube SSAS Multidimensio
 
 | Dossier | Contenu |
 |---|---|
-| `scripts/` | Entrepôt SQL Server (schéma, chargement, vérifications), requêtes MDX, chargement des scores, bancs d'essai (SQL contre MDX, temps de traitement du cube), audit par cellule (scripts 15 à 18) |
+| `scripts/` | Entrepôt SQL Server (schéma, chargement, vérifications), requêtes MDX, chargement des scores, bancs d'essai (SQL contre MDX, temps de traitement du cube), audit par cellule (scripts 15 à 18), étude d'échelle (19 et 20), scores MLOps dans le cube (21) |
 | `SSAS/` | Projet SSAS Multidimensionnel (Visual Studio / SSDT) |
 | `data/` | Jeu IBM HR Analytics, scores et résultats de la première étude |
 | `mlops/` | Lien avec le projet MLOps (modèle champion, API de scoring) |
@@ -22,7 +22,7 @@ On intègre un modèle d'attrition des employés dans un cube SSAS Multidimensio
 - `etude2/analyse.py` : tests des hypothèses, par bootstrap apparié et tests t appariés, avec correction de Holm. L'audit est calculé de deux façons : *groupé* (préenregistré) et *par pli* (corrigé).
 - `etude2/tables.py` : génération des tableaux LaTeX et des données des figures.
 - `etude2/test_etude.py` : 8 tests unitaires (roll-up exact, conditions de CMC, biais de l'audit groupé, etc.).
-- `etude2/article/` : article au format LNCS (sources et `main.pdf`).
+- `etude2/article/` : article au format LNCS (sources, `main.pdf`) et matériel supplémentaire (`supplement.pdf` : tableaux complets).
 - `etude2/out/` : sorties brutes (une ligne par réplication) et analyses. `out/run/analyse/` contient l'analyse finale (2 000 tirages de bootstrap) ; `analyse_B1000/` contient une version à 1 000 tirages, avec les mêmes verdicts.
 - `etude2/litterature.md` et `etude2/refs_guide.md` : état de l'art et vérification des références.
 
@@ -40,7 +40,7 @@ python tables.py out/run
 cd article && tectonic main.tex
 ```
 
-Les empreintes SHA-256 des deux jeux de données sont vérifiées au chargement.
+Les empreintes SHA-256 des jeux de données sont vérifiées au chargement.
 
 ### Principaux résultats
 
@@ -49,6 +49,20 @@ Les empreintes SHA-256 des deux jeux de données sont vérifiées au chargement.
 - **CMC répare l'essentiel.** CMC est un décalage log-cote régularisé par membre du cube : il divise l'erreur par cinq et rejoint presque un modèle réentraîné. MCB répare aussi les croisements, mais seulement quand les cellules sont assez grandes.
 - **L'audit groupé est biaisé.** Additionner les scores hors échantillon des différents plis annule mécaniquement l'écart sur les cellules que le modèle a apprises. La proposition 3 de l'article le démontre, et la solution est d'auditer pli par pli.
 - **8 hypothèses préenregistrées sur 10 sont confirmées.** H2 échoue sur HR_comma_sep (+12 %, pour une marge de 10 %) et H3 échoue sur IBM HR, où les cellules sont trop petites.
+- **Jeu réel saoudien (exploratoire, ajouté après le préenregistrement).** Les modèles y sont déjà presque calibrés par cellule (φ entre 1,1 et 1,3) et les réparations changent peu. Le biais de l'audit groupé y apparaît nettement : φ = 0,05 en groupé contre 1,30 pli par pli pour LR-cat.
+
+## Cube SSAS
+
+- **Scores du projet MLOps.** Le cube utilise les scores du pipeline MLOps (dépôt `syrinemrf/mlops-cours-2026`, commit 8eaeec6 du 24/12/2026), réentraîné sur la partition d'apprentissage du cube (découpage 70/30). Le script `scripts/21_cube_scores_mlops_70_30.sql` les charge. Il sauvegarde d'abord les anciennes tables (`Sauv_*`) et contient le retour arrière en commentaire. Une requête MDX retrouve exactement les totaux de SQL.
+- **Exactitude de l'audit.** Calculés en SQL dans l'entrepôt, N, O, E, V et z sont égaux aux valeurs de Python à 1e-8 près (script 15).
+- **Passage à l'échelle.** `scripts/19_echelle_dw.sql` et `scripts/20_cloner_cube_echelle.ps1` créent des copies de l'entrepôt et du cube où chaque employé est répliqué 10, 100 ou 1 000 fois, jusqu'à 1,47 million de lignes de faits. `scripts/16_benchmark_traitement_cube.ps1` mesure les temps de traitement, enregistrés dans `data/benchmark_traitement_x*.csv` (médianes en ms) :
+
+| Lignes | Base complète | Groupe descriptif | Groupe prédictif | Rafraîchissement des scores |
+|---|---|---|---|---|
+| 1 470 | 1 252 | 251 | 233 | 115 |
+| 14 700 | 1 266 | 273 | 271 | 144 |
+| 147 000 | 1 606 | 612 | 626 | 499 |
+| 1 470 000 | 6 128 | 3 712 | 4 425 | 4 019 |
 
 ## Données
 

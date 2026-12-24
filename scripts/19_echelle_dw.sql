@@ -39,5 +39,9 @@ GO
 DECLARE @v nvarchar(max) = (SELECT m.definition FROM XP_Cube_DW.sys.sql_modules m JOIN XP_Cube_DW.sys.views v ON v.object_id = m.object_id WHERE v.name = N'vFactPrediction');
 EXEC (@v);
 GO
+-- lecture seule pour le compte du service SSAS (comme sur XP_Cube_DW)
+IF USER_ID(N'NT SERVICE\MSOLAP$SSASDEV') IS NULL CREATE USER [NT SERVICE\MSOLAP$SSASDEV] FOR LOGIN [NT SERVICE\MSOLAP$SSASDEV];
+ALTER ROLE db_datareader ADD MEMBER [NT SERVICE\MSOLAP$SSASDEV];
+GO
 SELECT (SELECT COUNT(*) FROM dbo.FactWorkforce) AS FactWorkforce, (SELECT COUNT(*) FROM dbo.FactPrediction) AS FactPrediction,
        (SELECT COUNT(*) FROM dbo.vFactPrediction) AS vFactPrediction;
