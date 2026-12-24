@@ -20,3 +20,6 @@ __pycache__/
 *.key
 # Énoncé de l'enseignant (document non publié par ses auteurs)
 Mini_projets_SSAS_sujets_1_2_4.docx
+
+# Archive Mendeley d'origine (le CSV nettoyé est dans etude2/data/saudi.csv)
+data/Saudi Employee Attrition Dataset.zip

@@ -54,5 +54,6 @@ Les empreintes SHA-256 des deux jeux de données sont vérifiées au chargement.
 
 - **IBM HR Analytics Employee Attrition** : données fictives créées par IBM, diffusées sur Kaggle.
 - **HR_comma_sep** : jeu Kaggle `giripujar/hr-analytics`, sous licence CC0, avec des données simulées. Les doublons exacts sont retirés avant tout découpage.
+- **Saudi Employee Attrition** : vraie enquête menée auprès de 1 191 employés en Arabie saoudite, diffusée sur Mendeley Data (DOI 10.17632/6z2hty8php.1, licence CC BY 4.0). Le fichier `etude2/data/saudi.csv` en est une version nettoyée (espaces et casse normalisés), produite par `etude2/prepare_saudi.py` à partir du fichier « Original Dataset of Employee Attrition.xlsx ». Les données sont anonymes.
 
-Aucune donnée personnelle réelle n'est utilisée.
+Les deux premiers jeux sont fictifs ou simulés ; le jeu saoudien est réel, mais anonyme (aucun identifiant personnel).

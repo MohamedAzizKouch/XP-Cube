@@ -1,4 +1,4 @@
-# 16 - Temps de traitement du cube : Full contre Incremental, avec et sans la mesure prédictive
+﻿# 16 - Temps de traitement du cube : Full contre Incremental, avec et sans la mesure prédictive
 # Usage (PowerShell en ADMINISTRATEUR, services MSSQLSERVER et MSOLAP$SSASDEV démarrés) :
 #   powershell -ExecutionPolicy Bypass -File C:\XP-Cube\scripts\16_benchmark_traitement_cube.ps1 -Reps 10
 # Scénarios (chacun répété -Reps fois après un traitement d'échauffement non compté) :
@@ -9,9 +9,9 @@
 #                    cas d'un nouveau lot de scores sans toucher aux dimensions ni aux faits descriptifs
 #   UPDATE_DIMS      ProcessUpdate de toutes les dimensions (changement de référentiel RH)
 # Sortie : data\benchmark_traitement.csv (une ligne par exécution) et résumé médiane [Q1-Q3] à l'écran.
-param([int]$Reps = 10, [string]$Ssas = "localhost\SSASDEV", [string]$Db = "XP_Cube_SSAS", [string]$Cube = "XP Cube DW")
+param([int]$Reps = 10, [string]$Ssas = "localhost\SSASDEV", [string]$Db = "XP_Cube_SSAS", [string]$Cube = "XP Cube DW", [string]$Out = "")
 $ErrorActionPreference = "Stop"
-$adomd = Get-ChildItem "C:\Windows\Microsoft.NET\assembly\GAC_MSIL\Microsoft.AnalysisServices.AdomdClient\*\*.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
+$adomd = Get-ChildItem "C:\Program Files*\*\*\*\*\Microsoft.AnalysisServices.AdomdClient.dll","C:\Windows\Microsoft.NET\assembly\GAC_MSIL\Microsoft.AnalysisServices.AdomdClient\*\*.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $adomd) { $adomd = Get-ChildItem "C:\Program Files*" -Recurse -Filter Microsoft.AnalysisServices.AdomdClient.dll -ErrorAction SilentlyContinue | Select-Object -First 1 }
 if (-not $adomd) { throw "AdomdClient introuvable : installer SSMS/ADOMD.NET" }
 Add-Type -Path $adomd.FullName
@@ -45,7 +45,7 @@ for ($i = 1; $i -le $Reps; $i++) {
     if ($k -ne "FULL_DB") { $null = Run $S.FULL_DB }   # remettre le cube dans le même état avant le scénario suivant
   }
 }
-$out = Join-Path (Split-Path $PSScriptRoot) "data\benchmark_traitement.csv"
+$out = if ($Out) { $Out } else { Join-Path (Split-Path $PSScriptRoot) "data\benchmark_traitement.csv" }
 $rows | Export-Csv $out -NoTypeInformation -Encoding UTF8
 "Ecrit : $out  (machine : $env:COMPUTERNAME, $((Get-CimInstance Win32_Processor).Name), RAM $([math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB)) Go)"
 $rows | Group-Object scenario | ForEach-Object {

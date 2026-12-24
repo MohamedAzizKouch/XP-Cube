@@ -1,8 +1,8 @@
 """XP-Cube, étude 2 : audit de calibration par cellule de cube et recalibration (voir PROTOCOLE.md).
 
 Usage :
-  python etude.py real  --data ibm|comma --reps R --out DIR
-  python etude.py sim   --data ibm|comma --world lin|cat|int|gbm --reps R --out DIR [--jobs J]
+  python etude.py real  --data ibm|comma|saudi --reps R --out DIR
+  python etude.py sim   --data ibm|comma|saudi --world lin|cat|int|gbm --reps R --out DIR [--jobs J]
 """
 import argparse, hashlib, json, os, sys, time, warnings
 os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -21,7 +21,8 @@ warnings.filterwarnings("ignore")
 HERE = os.path.dirname(os.path.abspath(__file__))
 IBM = os.environ.get("XP_IBM", os.path.join(HERE, "..", "data", "WA_Fn-UseC_-HR-Employee-Attrition.csv"))  # données du dépôt XP-Cube
 COMMA = os.path.join(HERE, "data", "HR_comma_sep.csv")
-SHA = {"ibm": "a5c31e38", "comma": "75c3fa1a5a31d0d13ec70365cd5e1bf2ac6e5fcb4493a7f8a59ddc91d84200e9"}
+SAUDI = os.path.join(HERE, "data", "saudi.csv")   # produit par prepare_saudi.py à partir du fichier Mendeley
+SHA = {"saudi": "79930c51e34e220828f50527bd5d9fee1b717a8e4a2416132fb2254298029a3f", "ibm": "a5c31e38", "comma": "75c3fa1a5a31d0d13ec70365cd5e1bf2ac6e5fcb4493a7f8a59ddc91d84200e9"}
 NMIN, EMIN = 30, 5
 EPS = 1e-6
 
@@ -47,6 +48,41 @@ def load(name):
         X = [("Department", "OverTime"), ("JobLevel", "OverTime"), ("JobRole", "OverTime"), ("Department", "Tenure")]
         R = ["Gender", "MaritalStatus", "AgeBand", "EnvSat"]
         Xlin = pd.get_dummies(d, drop_first=True).astype(float)   # ordinaux en entiers, nominaux en indicatrices
+    elif name == "saudi":
+        assert sha256(SAUDI) == SHA["saudi"], "empreinte saudi.csv inattendue"
+        d = pd.read_csv(SAUDI)
+        d = d[~d.drop(columns="ID").duplicated()].reset_index(drop=True)          # un doublon exact
+        y = (d.Attrition == "Yes").astype(int).values
+        yrs = {"Less than 5 years": 0, "From 5 to 10 years": 1, "From 11 to 15 years": 2, "From 16 to 20 years": 3,
+               "From 21 to 25 years": 4, "From 26 to 30 years": 5, "From 31 to 35 years": 6}
+        sal = {"Less than 5000": 0, "From 5000 to 10000": 1, "From 11000 to 15000": 2, "From 16000 to 20000": 3,
+               "From 21000 to 25000": 4, "From 26000 to 30000": 5, "31000 - and more": 6}
+        trn = {"I did not receive any training": 0, "From 1 to 3 training programs": 1, "From 4 to 6 training programs": 2,
+               "From 7 training programs to more": 3}
+        lmh = {"Low": 0, "Medium": 1, "High": 2, "Difficult": 0, "Easy": 2, "Close": 0, "Far": 2, "No": 0, "Sometimes": 1, "Yes": 2,
+               "Not satisfied": 0, "Satisfied": 1, "Very satisfied": 2}
+        age = {"21 to 30": 0, "31 to 40": 1, "41 to 50": 2, "51 to 60": 3}
+        def top(s, n=20):                                              # petites modalités regroupées
+            c = s.value_counts(); return s.where(s.map(c) >= n, "Other")
+        ten = d.Years_experience_lastorganization.map(yrs)
+        cube = pd.DataFrame({
+            "Sector": top(d.Sector), "Department": top(d.Department),
+            "Tenure": ten.clip(upper=3).map({0: "<5", 1: "5-10", 2: "11-15", 3: "16+"}),
+            "Salary": d.MonthlySalary.map(sal).clip(upper=3).map({0: "<5k", 1: "5-10k", 2: "11-15k", 3: "16k+"}),
+            "Training": d.Training_programs_During_last_three_years.map(trn).astype(str),
+            "Gender": d.Gender, "AgeBand": d.Age, "MaritalStatus": d.Maritalstatus, "Degree": d.Academic_degree})
+        A = ["Sector", "Department", "Tenure", "Salary", "Training"]
+        X = [("Sector", "Tenure"), ("Department", "Tenure")]
+        R = ["Gender", "AgeBand", "MaritalStatus", "Degree"]
+        f = d.drop(columns=["ID", "Attrition", "JobTitle"])
+        f["Age"] = f.Age.map(age); f["Years_Experience"] = f.Years_Experience.map(yrs); f["Years_experience_lastorganization"] = ten
+        f["MonthlySalary"] = f.MonthlySalary.map(sal); f["Training_programs_During_last_three_years"] = f.Training_programs_During_last_three_years.map(trn)
+        for c in ["Job_Support", "Emotional_Commitment", "Job_Engagement", "Distance_to_work", "Work_Live_Balance", "Physical_Stress",
+                  "Psychological_Exhaustion", "Environment_Satisfaction", "Job_Satisfaction"]:
+            f[c] = f[c].map(lmh)
+        f["Sector"] = top(f.Sector); f["Department"] = top(f.Department)
+        assert not f.select_dtypes("number").isna().any().any(), "modalité ordinale inconnue"
+        Xlin = pd.get_dummies(f, drop_first=True).astype(float)       # ordinaux en entiers, nominaux en indicatrices
     else:
         assert sha256(COMMA) == SHA["comma"], "empreinte HR_comma_sep inattendue"
         d = pd.read_csv(COMMA).drop_duplicates().reset_index(drop=True)

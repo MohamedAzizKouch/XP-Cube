@@ -116,3 +116,30 @@ sim --data ibm --world gbm --reps 5 --start 80 --bases LR-lin,GBM --out out/run
 sim --data ibm --world gbm --reps 5 --start 85 --bases LR-lin,GBM --out out/run
 sim --data ibm --world gbm --reps 5 --start 90 --bases LR-lin,GBM --out out/run
 sim --data ibm --world gbm --reps 5 --start 95 --bases LR-lin,GBM --out out/run
+real --data saudi --reps 1 --start 1 --out out/run
+real --data saudi --reps 1 --start 2 --out out/run
+real --data saudi --reps 1 --start 3 --out out/run
+real --data saudi --reps 1 --start 4 --out out/run
+real --data saudi --reps 1 --start 5 --out out/run
+real --data saudi --reps 1 --start 6 --out out/run
+real --data saudi --reps 1 --start 7 --out out/run
+real --data saudi --reps 1 --start 8 --out out/run
+real --data saudi --reps 1 --start 9 --out out/run
+sim --data saudi --world lin --reps 5 --start 0 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world lin --reps 5 --start 5 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world lin --reps 5 --start 10 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world lin --reps 5 --start 15 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world lin --reps 5 --start 20 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world lin --reps 5 --start 25 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world cat --reps 5 --start 0 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world cat --reps 5 --start 5 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world cat --reps 5 --start 10 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world cat --reps 5 --start 15 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world cat --reps 5 --start 20 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world cat --reps 5 --start 25 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world int --reps 5 --start 0 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world int --reps 5 --start 5 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world int --reps 5 --start 10 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world int --reps 5 --start 15 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world int --reps 5 --start 20 --bases LR-lin,LR-cat --out out/run
+sim --data saudi --world int --reps 5 --start 25 --bases LR-lin,LR-cat --out out/run

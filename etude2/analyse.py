@@ -41,7 +41,7 @@ def pair(data, world, a, b, metric, base_a="LR-lin", base_b="LR-lin"):
 
 H = []
 for suf, ver in [("", "groupé (préregistré)"), ("_f", "par pli (corrigé)")]:
-    for data in ["ibm", "comma"]:
+    for data in ["ibm", "comma", "saudi"]:
         sub = S[S.data == data]
         if sub.empty or f"TCE_A{suf}" not in sub or sub[f"TCE_A{suf}"].isna().all():
             continue
@@ -162,7 +162,7 @@ for data in (sys.argv[3].split(",") if len(sys.argv) > 3 else ["ibm", "comma"]):
         if data == "comma":
             H += [rowA, rowR]
         else:
-            res[f"ibm_explo_H4_{mode}"] = rowA; res[f"ibm_explo_H5_{mode}"] = rowR
+            res[f"{data}_explo_H4_{mode}"] = rowA; res[f"{data}_explo_H5_{mode}"] = rowR
         # contrôle exploratoire : recalibrer (CMC sur LR-lin) contre réentraîner (LR-cat)
         est, lo, hi, p, ref, va = contrast("LR-lin|CMC", "LR-cat|none", 1.0, "A", mode)
         res[f"{data}_explo_CMC_vs_LRcat_A_{mode}"] = dict(est=est, lo=lo, hi=hi, cmc=va, lrcat=ref)
