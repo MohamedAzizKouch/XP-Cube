@@ -11,7 +11,7 @@ Table~\ref{tab:classif} gives the usual classification metrics, averaged over re
 \toprule
 Data & Model & Accuracy & Precision & Recall & $F_1$ & AUC \\
 \midrule
-\input{\gen{tab_classif.tex}}
+\csname @@input\endcsname gen/tab_classif.tex 
 \bottomrule
 \end{tabular}
 \end{table}
@@ -24,7 +24,7 @@ Data & Model & Accuracy & Precision & Recall & $F_1$ & AUC \\
 \toprule
 Data & Model & TN & FP & FN & TP \\
 \midrule
-\input{\gen{tab_confusion.tex}}
+\csname @@input\endcsname gen/tab_confusion.tex 
 \bottomrule
 \end{tabular}
 \end{table}
@@ -69,7 +69,7 @@ On IBM HR the errors are smaller and the cells are fewer and smaller. LR-lin is 
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}\cmidrule(l){10-11}
 Model & Brier & AUC & ECE & MAE & $\varphi$ & $\varphi$ pooled & MAE & $\varphi$ & MAE & $\varphi$ \\
 \midrule
-\input{\gen{tab_reel.tex}}
+\csname @@input\endcsname gen/tab_reel.tex 
 \bottomrule
 \end{tabular}
 \end{table}
@@ -110,7 +110,7 @@ Table~\ref{tab:sim} reports the true cell error, which compares expected counts 
 \toprule
 Data & World & Base & none & Platt & Iso. & CMC & CMC-np & MCB & $X$: CMC / MCB \\
 \midrule
-\input{\gen{tab_sim.tex}}
+\csname @@input\endcsname gen/tab_sim.tex 
 \bottomrule
 \end{tabular}
 \end{table}
@@ -126,7 +126,7 @@ Table~\ref{tab:hyp} gives the ten confirmatory tests in both versions. Eight of 
 \toprule
 H & Data & World & Diff. & 95\,\% interval & Ratio & $p_{\text{Holm}}$ & Confirmed \\
 \midrule
-\input{\gen{tab_hyp.tex}}
+\csname @@input\endcsname gen/tab_hyp.tex 
 \bottomrule
 \end{tabular}
 \end{table}

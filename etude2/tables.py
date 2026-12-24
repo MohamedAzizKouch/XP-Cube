@@ -67,6 +67,7 @@ emit("tab_sim.tex", "\n".join([r for r in rows[:-1] if r]))
 
 # ---- hypothèses (version corrigée en premier, préregistrée ensuite)
 h = pd.read_csv(os.path.join(A, "hypotheses.csv"))
+NB = int(os.environ.get("XP_B", 2000))  # nombre de tirages du bootstrap
 D = {"ibm": "IBM HR", "comma": "HR\\_comma\\_sep"}
 rows = []
 for ver in ["par pli (corrigé)", "groupé (préregistré)"]:
@@ -76,7 +77,7 @@ for ver in ["par pli (corrigé)", "groupé (préregistré)"]:
     for _, r in hh.sort_values(["h", "data", "world"]).iterrows():
         if r.world == "réel":   # intervalle bootstrap « basique » (2*est - q) : le percentile est décalé pour un MAE
             r = r.copy(); r["lo"], r["hi"] = 2 * r.est - r.hi, 2 * r.est - r.lo
-        rows.append(f"{r.h} & {D[r.data]} & {W.get(r.world, 'real')} & {100 * r.est:+.2f} & [{100 * r.lo:+.2f}; {100 * r.hi:+.2f}] & {r.ratio:.2f} & {r.p_holm:.2g} & {'yes' if r.verdict == 'confirmée' else 'no'} \\\\")
+        rows.append(f"{r.h} & {D[r.data]} & {W.get(r.world, 'real')} & {100 * r.est:+.2f} & [{100 * r.lo:+.2f}; {100 * r.hi:+.2f}] & {r.ratio:.2f} & {(r.p_holm and f'{r.p_holm:.2g}') or ('$<$'+str(round(1/NB,4)))} & {'yes' if r.verdict == 'confirmée' else 'no'} \\\\")
     rows.append("\\midrule")
 emit("tab_hyp.tex", "\n".join(rows[:-1]))
 

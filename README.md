@@ -22,8 +22,8 @@ On intègre un modèle d'attrition des employés dans un cube SSAS Multidimensio
 - `etude2/analyse.py` : tests des hypothèses, par bootstrap apparié et tests t appariés, avec correction de Holm. L'audit est calculé de deux façons : *groupé* (préenregistré) et *par pli* (corrigé).
 - `etude2/tables.py` : génération des tableaux LaTeX et des données des figures.
 - `etude2/test_etude.py` : 8 tests unitaires (roll-up exact, conditions de CMC, biais de l'audit groupé, etc.).
-- `etude2/article/` : sources de l'article au format LNCS.
-- `etude2/out/` : sorties brutes (une ligne par réplication) et analyses.
+- `etude2/article/` : article au format LNCS (sources et `main.pdf`).
+- `etude2/out/` : sorties brutes (une ligne par réplication) et analyses. `out/run/analyse/` contient l'analyse finale (2 000 tirages de bootstrap) ; `analyse_B1000/` contient une version à 1 000 tirages, avec les mêmes verdicts.
 - `etude2/litterature.md` et `etude2/refs_guide.md` : état de l'art et vérification des références.
 
 ### Reproduire
