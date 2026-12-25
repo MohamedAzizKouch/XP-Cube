@@ -1,17 +1,17 @@
-﻿<Cube xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="023431f2-a4c0-4443-b297-b6e7d50d79fe" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+﻿<Cube xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="2d0234e3-8b0e-4bd6-842d-22149af840ed" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
   <ID>XP Cube DW</ID>
   <MeasureGroups>
     <MeasureGroup>
       <ID>Fact Workforce</ID>
       <Partitions>
-        <Partition dwd:design-time-name="a8e9ff7c-5fab-4eb6-8d1a-f7e0f1c518c2">
+        <Partition dwd:design-time-name="50f56894-7116-4a0e-8b54-6d98f15714ec">
           <ID>Fact Workforce</ID>
           <Name>Fact Workforce</Name>
           <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
           <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
           <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
           <State>Unprocessed</State>
-          <Source xsi:type="DsvTableBinding" dwd:design-time-name="9c86508b-5cd1-44f9-b352-0cd0878ba52d">
+          <Source xsi:type="DsvTableBinding" dwd:design-time-name="7a1b8b3c-b8a7-4b2a-b126-fc59e1904682">
             <DataSourceViewID>XP Cube DW</DataSourceViewID>
             <TableID>dbo_FactWorkforce</TableID>
           </Source>
@@ -24,16 +24,36 @@
     <MeasureGroup>
       <ID>v Fact Prediction</ID>
       <Partitions>
-        <Partition dwd:design-time-name="16e911f4-9105-41b4-9f29-a81c3f920b18">
+        <Partition dwd:design-time-name="2658e649-c6ba-4734-9d13-112a85d21477">
           <ID>v Fact Prediction</ID>
           <Name>v Fact Prediction</Name>
           <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
           <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
           <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
           <State>Unprocessed</State>
-          <Source xsi:type="DsvTableBinding" dwd:design-time-name="05c3c72b-4c0b-4937-b294-23ffa15c24e9">
+          <Source xsi:type="DsvTableBinding" dwd:design-time-name="a7096d2f-eade-42e9-9e91-7b81e2e22c9b">
             <DataSourceViewID>XP Cube DW</DataSourceViewID>
             <TableID>dbo_vFactPrediction</TableID>
+          </Source>
+          <StorageMode>Molap</StorageMode>
+          <CurrentStorageMode>Molap</CurrentStorageMode>
+          <ProcessingMode>Regular</ProcessingMode>
+        </Partition>
+      </Partitions>
+    </MeasureGroup>
+    <MeasureGroup>
+      <ID>v Fact Attribution</ID>
+      <Partitions>
+        <Partition dwd:design-time-name="7902b654-1387-4ffa-8788-59941af0dc13">
+          <ID>v Fact Attribution</ID>
+          <Name>v Fact Attribution</Name>
+          <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+          <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+          <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+          <State>Unprocessed</State>
+          <Source xsi:type="DsvTableBinding" dwd:design-time-name="ff8d29af-0f9e-4061-a289-14699f3f469d">
+            <DataSourceViewID>XP Cube DW</DataSourceViewID>
+            <TableID>dbo_vFactAttribution</TableID>
           </Source>
           <StorageMode>Molap</StorageMode>
           <CurrentStorageMode>Molap</CurrentStorageMode>
