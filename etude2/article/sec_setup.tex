@@ -4,10 +4,10 @@
 
 \paragraph{Data.} Table~\ref{tab:data} lists the five data sets and the cube built on each. \emph{IBM HR Analytics} (fictitious employees; SHA-256 checked) is the standard attrition benchmark~\cite{jia2026explainable,guide2}. \emph{HR\_comma\_sep} (Kaggle \texttt{giripujar/hr-analytics}, CC0, simulated) has 14\,999 rows, of which 3\,008 exact duplicates are removed before any split to avoid leakage between folds. Both are synthetic or fictitious: we study a method, not the causes of attrition. \emph{Saudi Employee Attrition}~\cite{saudi2025} is a real, anonymous survey from 15 sectors in Saudi Arabia (CC BY 4.0; one duplicate removed; sectors and departments with fewer than 20 employees merged into \emph{Other}); it was added after the protocol was written, and all its results are exploratory. Two larger public data sets with real labels were added last, after all other results were known, to test whether the effect seen on HR\_comma\_sep also appears on real data of comparable size: \emph{Credit} (default of credit-card clients in Taiwan~\cite{yeh2009credit}) and \emph{Adult}~\cite{becker1996adult} (US census, income above 50\,000 dollars; duplicates removed). They are not HR data and their results are exploratory. In each cube, a set $\mathcal A$ of dimensions is used for recalibration, some of their crossings are audited, and \emph{reserved} attributes, never seen by a recalibrator, are audited to test whether cube-aware recalibration degrades other slices. In LR-lin, ordinal attributes are coded as integers (job and stock-option levels, salary, survey answers; the integer codes of Credit; age, years of education and weekly hours in Adult).
 
-\begin{table}[t]
+\begin{table*}[!t]
 \caption{Data sets and cubes. $n$: individuals after removing duplicates; Pos.: share of positive labels; C: confirmatory, D: discovery, E: exploratory (added after the protocol).}\label{tab:data}
-\centering\scriptsize\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.45cm}>{\raggedright\arraybackslash}p{2.1cm}c@{}}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{3.5cm}c@{}}
 \toprule
 Data & $n$ & Pos. & Recalibration dimensions $\mathcal A$ & Audited crossings $X$ & Reserved $R$ & \\
 \midrule
@@ -18,7 +18,7 @@ Credit & 29\,965 & 22.1\,\% & last payment status, education, limit quintile, ag
 Adult & 48\,790 & 23.9\,\% & education, occupation, work class, hours band, age band & education $\times$ age; occupation $\times$ hours; work class $\times$ education & sex, race, marital status, native country & E \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \paragraph{Base models.} \emph{LR-lin} is a standardized logistic regression in which ordinal attributes (job level, stock-option level, salary, satisfaction scores, number of projects, tenure) are coded as integers, as in most published pipelines including~\cite{jia2026explainable}; $C\in\{0.01,0.1,1,10\}$ is chosen by inner 5-fold cross-validation on the log-loss. \emph{LR-cat} adds indicators of every member of the recalibration dimensions: it is the ``retrain the model'' control against which post-hoc repair must be judged. \emph{GBM} is a histogram gradient-boosting classifier with a fixed configuration (200 iterations, learning rate 0.05, 15 leaves, $L_2=1$). Two non-ML references complete them: the training-fold base rate (B0) and departmental rate (B1), the latter being what an MDX calculated member computes inside the cube.
 

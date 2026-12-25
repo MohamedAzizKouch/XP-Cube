@@ -1,20 +1,5 @@
-\begin{figure}[h]
+\begin{figure}[!t]
 \centering
-\begin{tikzpicture}[x=0.95cm,
-  c/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=2.5pt, minimum width=21mm},
-  r/.style={-{Stealth[length=1.6mm]}, semithick, gray!70!black},
-  lv/.style={font=\scriptsize\itshape, anchor=east, gray!40!black}]
-\node[c] (all) at (0,0) {\textsf{All}\\$N{=}1470,\ O{=}237$\\$E{=}238.0,\ V{=}144.2$\\$z{=}{-}0.08$};
-\node[c] (hr)  at (-4.2,-2.0) {HR\\$63,\ 12$\\$11.7,\ 7.4$};
-\node[c] (rd)  at (-1.4,-2.0) {R\&D\\$961,\ 133$\\$133.8,\ 84.7$};
-\node[c] (sa)  at ( 1.4,-2.0) {Sales\\$446,\ 92$\\$92.5,\ 52.0$};
-\node[c, dashed] (ot) at (4.2,-2.0) {OverTime = Yes\\$416,\ 127$\\$124.3,\ 63.4$};
-\node[c] (s0)  at (-0.2,-4.2) {Sales $\times$ No\\$318,\ 44$\\$46.4,\ 30.8$\\$z{=}{-}0.43$};
-\node[c] (s1)  at ( 3.0,-4.2) {Sales $\times$ Yes\\$128,\ 48$\\$46.1,\ 21.2$\\$z{=}{+}0.41$};
-\foreach \a in {hr,rd,sa,ot} \draw[r] (\a.north) -- (all.south);
-\draw[r] (s0.north) -- (sa.south); \draw[r] (s1.north) -- (sa.south); \draw[r, dashed] (s1.north) -- (ot.south);
-\node[lv] at (-5.3,0) {top}; \node[lv] at (-5.3,-2.0) {level}; \node[lv] at (-5.3,-4.2) {crossing};
-\node[font=\scriptsize, align=left, anchor=west] at (4.3,-4.2) {roll-up:\\sum of\\$(N,O,E,V)$};
-\end{tikzpicture}
-\caption{The four additive measures on a fragment of the IBM HR cube (out-of-fold LR-lin scores, repetition~0; cells show $N,O,E,V$). Every arrow is a roll-up: the parent's measures are the sums of its children's, so $z$, the funnel band and $\varphi$ are exact at every node of the lattice, including crossings reached along several paths (dashed).}\label{fig:lattice}
+\includegraphics[width=\columnwidth]{figures/lattice.png}
+\caption{The four additive measures on a fragment of the IBM HR cube (out-of-fold LR-lin scores, repetition~0). Every arrow is a roll-up: the parent's measures are the sums of its children's, so $z$, the funnel band and $\varphi$ are exact at every node of the lattice, including crossings reached along several paths (dashed).}\label{fig:lattice}
 \end{figure}
