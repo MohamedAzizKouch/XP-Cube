@@ -18,14 +18,16 @@ On intègre un modèle d'attrition des employés dans un cube SSAS Multidimensio
 
 ## Étude 2 : audit et réparation de la calibration par cellule
 
-- `etude2/PROTOCOLE.md` : le protocole, les hypothèses H1 à H5 et les tests, figés avant les calculs de confirmation.
-- `etude2/etude.py` : validation croisée imbriquée (5 plis, répétée), trois algorithmes (LR-lin, LR-cat, GBM) et des recalibrateurs (Platt, isotonique, CMC, MCB). L'étude utilise des données réelles et des mondes semi-synthétiques (W-lin, W-cat, W-int, W-gbm).
-- `etude2/analyse.py` : tests des hypothèses, par bootstrap apparié et tests t appariés, avec correction de Holm. L'audit est calculé de deux façons : *groupé* (préenregistré) et *par pli* (corrigé).
-- `etude2/tables.py` : génération des tableaux LaTeX et des données des figures.
-- `etude2/test_etude.py` : 8 tests unitaires (roll-up exact, conditions de CMC, biais de l'audit groupé, etc.).
-- `etude2/article/` : article au format LNCS (sources, `main.pdf`) et matériel supplémentaire (`supplement.pdf` : tableaux complets).
-- `etude2/out/` : sorties brutes (une ligne par réplication) et analyses. `out/run/analyse/` contient l'analyse finale (2 000 tirages de bootstrap) ; `analyse_B1000/` contient une version à 1 000 tirages, avec les mêmes verdicts.
-- `etude2/litterature.md` et `etude2/refs_guide.md` : état de l'art et vérification des références.
+
+- `etude2/PROTOCOLE.md` : le protocole, les hypothèses H1 à H5 et les tests, écrits avant les calculs de confirmation. Il n'a pas été déposé dans un registre externe : l'article parle donc d'hypothèses « fixées à l'avance » et non « préenregistrées ». Une section datée du 25/12/2026 liste les écarts et les compléments ajoutés après les résultats.
+- `etude2/etude.py` : validation croisée imbriquée (5 plis, répétée), trois algorithmes (LR-lin, LR-cat, GBM) et des recalibrateurs (Platt, isotonique, CMC, MCB). Cinq jeux de données réels ou publics et des mondes semi-synthétiques (W-lin, W-cat, W-int, W-gbm, W-gbm-oof).
+- `etude2/analyse.py` : tests des hypothèses, par bootstrap apparié et tests t appariés, avec correction de Holm. L'audit est calculé de trois façons : *groupé* (celle du protocole, biaisée), *par pli* (version principale) et *par pli sur des cellules communes* à toutes les méthodes (analyse de sensibilité).
+- `etude2/tables.py` : tableaux LaTeX, données des figures et nombres cités dans le texte (`article/gen/nums.tex`).
+- `etude2/test_etude.py` : 11 tests unitaires (roll-up exact, conditions de CMC, biais de l'audit groupé, cellules communes, etc.).
+- `etude2/article/` : article au format IEEE sur deux colonnes (sources, `main.pdf`, figures générées par `tools/make_figures.py` et `tools/xpdiag.py`) et matériel supplémentaire (`supplement.pdf`).
+- `etude2/out/run/` : sorties de la première exécution et scores hors échantillon. `etude2/out/run2/` : seconde exécution (mêmes graines, mesures supplémentaires, jeux Credit et Adult) et analyse finale dans `out/run2/analyse/` (2 000 tirages de bootstrap). `out/run/analyse/` garde l'analyse de la première version de l'article.
+- `etude2/litterature.md` et `etude2/refs_guide.md` : état de l'art et vérification des références ; `etude2/crossref/` : notices Crossref des références.
+
 
 ### Reproduire
 

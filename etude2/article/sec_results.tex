@@ -10,10 +10,10 @@ Table~\ref{tab:real} is the central result on real data. Global metrics hide lar
 
 The column ``pooled'' of Table~\ref{tab:real} illustrates Proposition~\ref{prop:oof} on every data set: for LR-cat the pooled audit returns $\varphi_{\mathcal A}$ of 0.05, 0.01 and 0.05 on the three HR data sets and \nCreditPoolCat{} and \nAdultPoolCat{} on Credit and Adult, which would suggest calibration far better than chance allows, while the fold-wise audit gives 0.92, 1.33, 1.30, \nCreditPhiCat{} and \nAdultPhiCat. The effect is strongest for models that contain an indicator of the cell (LR-cat, CMC), as the proposition implies. The pooled audit is also wrong in the other direction: for the misspecified LR-lin it sums five folds, and returns \nCreditPoolLin{} and \nAdultPoolLin{} on Credit and Adult; only the fold-wise value has the reference one.
 
-\begin{table}[t]
+\begin{table*}[!t]
 \centering
 \caption{Audit on the five data sets with their observed labels (excerpt; all models, the B1 reference and the MAE of crossings and reserved levels in supplementary Table~S1). HR\_comma\_sep is simulated and IBM HR fictitious; Credit, Adult and Saudi are real. AUC and ECE on pooled out-of-fold scores; cell metrics fold by fold (Sect.~\ref{sec:oof}), except the column ``pooled''. $\mathcal A$: recalibration levels; $X$: crossings; $R$: reserved attributes never used by a recalibrator. A calibrated model gives $\varphi\approx1$.}\label{tab:real}
-\scriptsize\setlength\tabcolsep{3.2pt}
+\footnotesize\setlength\tabcolsep{3.2pt}
 \begin{tabular}{@{}llcc ccc cc@{}}
 \toprule
 & & \multicolumn{2}{c}{Global} & \multicolumn{3}{c}{Levels $\mathcal A$} & $X$ & $R$ \\
@@ -23,32 +23,12 @@ Data & Model & AUC & ECE & MAE & $\varphi$ & $\varphi$ pooled & $\varphi$ & $\va
 \csname @@input\endcsname gen/tab_reel_main.tex
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-Figure~\ref{fig:funnel} shows the corresponding cube view for one fold of HR\_comma\_sep: each point is an auditable cell, and its height is the standardized discrepancy. The same 83 cells, fixed by the scores of LR-lin + Platt, are shown for the three methods. With Platt scaling 46 of them are flagged after Benjamini--Hochberg correction, 11 of them members of the recalibration levels; with CMC 12 remain, of which one member, six crossings and five reserved cells; with MCB 10, none of them on the recalibration levels.
+\input{fig_dispersion}
+Figure~\ref{fig:dispersion} plots the dispersion on the recalibration levels for the five data sets. Figure~\ref{fig:funnel} shows the corresponding cube view for one fold of HR\_comma\_sep: each point is an auditable cell, and its height is the standardized discrepancy. The same 83 cells, fixed by the scores of LR-lin + Platt, are shown for the three methods. With Platt scaling 46 of them are flagged after Benjamini--Hochberg correction, 11 of them members of the recalibration levels; with CMC 12 remain, of which one member, six crossings and five reserved cells; with MCB 10, none of them on the recalibration levels.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=3 by 1, horizontal sep=5mm, yticklabels at=edge left},
-  width=4.6cm, height=3.5cm, xmode=log, xmin=4, xmax=500, ymin=-17, ymax=17,
-  xlabel={Expected departures $E_c$}, tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize},
-  grid=major, grid style={gray!15},
-  scatter/classes={A={mark=*, mark size=1.4pt, serA, fill=serA}, X={mark=triangle*, mark size=1.7pt, serB, fill=serB}, R={mark=square*, mark size=1.2pt, serC, fill=serC}}]
-\nextgroupplot[title={LR-lin + Platt}, ylabel={$z_c=(O_c-E_c)/\sqrt{V_c}$}]
-\addplot[gray, dashed, domain=4:500, forget plot] {1.96}; \addplot[gray, dashed, domain=4:500, forget plot] {-1.96};
-\addplot[scatter, only marks, scatter src=explicit symbolic] table[x=E, y=z, meta=kind, col sep=comma]{\gen{funnel_comma_LR-lin_Platt.csv}};
-\nextgroupplot[title={LR-lin + CMC}]
-\addplot[gray, dashed, domain=4:500, forget plot] {1.96}; \addplot[gray, dashed, domain=4:500, forget plot] {-1.96};
-\addplot[scatter, only marks, scatter src=explicit symbolic] table[x=E, y=z, meta=kind, col sep=comma]{\gen{funnel_comma_LR-lin_CMC.csv}};
-\nextgroupplot[title={LR-lin + MCB}, legend style={font=\tiny, at={(0.97,0.97)}, anchor=north east, draw=none, fill=white, fill opacity=0.8, text opacity=1}]
-\addplot[gray, dashed, domain=4:500, forget plot] {1.96}; \addplot[gray, dashed, domain=4:500, forget plot] {-1.96};
-\addplot[scatter, only marks, scatter src=explicit symbolic] table[x=E, y=z, meta=kind, col sep=comma]{\gen{funnel_comma_LR-lin_MCB.csv}};
-\legend{Levels $\mathcal A$, Crossings $X$, Reserved $R$}
-\end{groupplot}
-\end{tikzpicture}
-\caption{Standardized funnel view of the auditable cells of one test fold of HR\_comma\_sep (repetition 0, fold 0). Dashed lines: $\pm1.96$. Shapes distinguish the level types.}\label{fig:funnel}
-\end{figure}
+\input{fig_funnel}
 
 \subsection{Semi-synthetic worlds}
 Figure~\ref{fig:bars} summarizes the true cell error, which compares expected counts with the true totals $T_c$ rather than with noisy observed counts (full table in the supplementary material). In the null world W-lin all methods are equivalent (1.36--1.48 points on IBM HR, 0.65--0.89 on HR\_comma\_sep, 1.70--1.98 on Saudi), so cube-aware recalibration costs little when it is not needed; CMC without shrinkage (CMC-np) costs more on the small IBM HR cells (1.51 against 1.37), which justifies the ridge penalty. When cube members carry signal that the model misses (W-cat), Platt scaling does not reduce the error while CMC removes most of it: from 7.4 to 0.71 points on HR\_comma\_sep and from 2.2 to 1.5 on IBM HR, close to the retrained LR-cat (0.65 and 1.40). On Saudi, where LR-lin already contains the nominal members and W-cat differs from it only through ordinal levels, the gain is small (2.47 to 2.27). With an interaction on one crossing (W-int), MCB repairs the crossings better than CMC on HR\_comma\_sep (1.94 against 2.47 points) but worse on IBM HR (2.35 against 1.95) and no better on Saudi (2.74 against 2.67), where the crossing cells have only a few dozen individuals per fold and the boosting rounds overfit them. In W-gbm, the GBM itself is the most miscalibrated model in the cells of its own world (3.86 points), and CMC is the best repair (2.13), better than Platt (2.61) and MCB (2.93). The truth of W-gbm is overfitted; in W-gbm-oof, whose truth is the out-of-fold prediction of the same GBM (\nGbmoRep{} replications, exploratory), the order is the same: \nGbmoNone{} points for the GBM, \nGbmoPlatt{} after Platt scaling, \nGbmoMcb{} after MCB and \nGbmoCmc{} after CMC.
@@ -58,10 +38,10 @@ Figure~\ref{fig:bars} summarizes the true cell error, which compares expected co
 \subsection{Pre-specified hypotheses}
 Table~\ref{tab:hyp} gives the ten confirmatory tests of the primary version; the pooled version of the protocol gives the same verdicts (supplementary material). Eight of ten are confirmed. \textbf{H1} (CMC beats Platt on the cube's members when they carry signal) holds in all four worlds, with error ratios of 0.10 on HR\_comma\_sep and about 0.7 on IBM HR. \textbf{H2} (non-inferiority in the null world) holds on IBM HR but not on HR\_comma\_sep, where CMC is 12\,\% worse than Platt, above the 10\,\% margin, although the absolute difference is only 0.08 points (0.73 against 0.65). \textbf{H3} (MCB beats CMC on crossings) holds on HR\_comma\_sep and fails on IBM HR, where MCB is 20\,\% worse. \textbf{H4} and \textbf{H5} hold on real HR\_comma\_sep: CMC divides the cell error on the members by five and also reduces it on the reserved attributes (ratio 0.58). The same contrasts are exploratory on IBM HR, used for discovery, and on Saudi, added later. On IBM HR they go in the same direction (H4 ratio 0.84, interval excluding zero). On Saudi the simulated contrasts reproduce H1 and H2 (ratios 0.92 and 0.98) and the failure of H3 (1.03), while on its real data CMC and Platt are equivalent on the members (ratio 0.98, interval including zero).
 
-\begin{table}[t]
+\begin{table*}[!t]
 \centering
 \caption{Pre-specified hypotheses (one-sided; Holm correction over ten tests). Difference in points of rate (CMC $-$ Platt, or MCB $-$ CMC for H3; for H2 and H5, CMC $-1.10\times$Platt), 95\,\% interval (percentile bootstrap over replications in simulation, basic bootstrap over individuals on real data, 2\,000 draws), ratio of the two errors, Holm-adjusted $p$-value. Last three columns: the same tests with the audited cells common to both methods (sensitivity analysis; H4 and H5 already used common cells).}\label{tab:hyp}
-\scriptsize\setlength\tabcolsep{3pt}
+\footnotesize\setlength\tabcolsep{3pt}
 \begin{tabular}{@{}lllrcccc ccc@{}}
 \toprule
 & & & \multicolumn{5}{c}{Primary analysis} & \multicolumn{3}{c}{Common cells} \\
@@ -71,7 +51,7 @@ H & Data & World & Diff. & 95\,\% interval & Ratio & $p_{\text{Holm}}$ & Conf. &
 \csname @@input\endcsname gen/tab_hyp.tex
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \paragraph{Reliability of the audit.} In the null world W-lin, the fold-wise audit with Benjamini--Hochberg correction raises on average 0.14 false flags per replication on IBM HR (about 200 auditable fold-cells, summed over the five folds), 0.27 on HR\_comma\_sep (about 420) and 0.27 on Saudi (about 120); with the Benjamini--Yekutieli correction, valid under any dependence between nested cells, \nFalseIbmBy, \nFalseCommaBy{} and \nFalseSaudiBy. Its power depends on cell size. On HR\_comma\_sep in W-cat it flags 62\,\% of the fold-cells whose true error exceeds two points under Platt scaling (174 of 280), with three false flags (\nPowBy\,\% and \nPowFalseBy{} with Benjamini--Yekutieli). On IBM HR and Saudi, with about 240--290 test individuals per fold, it flags about 1\,\% of them: a two-point error in a cell of 50 employees is far below the noise of the observed counts. A cube with fewer than a few thousand individuals can display predictive measures, but cannot certify them cell by cell; on such data, simulation or pooling over time is needed.
 

@@ -1,23 +1,17 @@
-\documentclass[runningheads]{llncs}
-\usepackage{amsmath,amssymb,booktabs}
+\documentclass[10pt,onecolumn]{IEEEtran}
+\usepackage{amsmath,booktabs}
+\usepackage{newtxtext,newtxmath}
 \usepackage{xcolor}
-\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning}
-\usepackage{pgfplots}\pgfplotsset{compat=1.18}
-\usepgfplotslibrary{groupplots}
+\usepackage{graphicx}
 \newcommand{\gen}[1]{gen/#1}
-\definecolor{serA}{HTML}{257DE0}\definecolor{serB}{HTML}{F47230}\definecolor{serC}{HTML}{00B894}\definecolor{serD}{HTML}{F2A600}
-\pgfplotsset{discard if not/.style 2 args={x filter/.append code={\edef\tempa{\thisrow{#1}}\edef\tempb{#2}\ifx\tempa\tempb\else\def\pgfmathresult{inf}\fi}}}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
-\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thetable}{S\arabic{table}}\renewcommand{\tablename}{Table}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \input{gen/nums}
 \begin{document}
 \title{Supplementary Material\\ Do Summed Probabilities Add Up? Auditing and Repairing the Calibration of Predictive Measures along OLAP Hierarchies}
-\titlerunning{Supplementary material}
-\author{Syrine Maaref \and Mohamed Aziz Kouch}
-\authorrunning{S. Maaref and M. A. Kouch}
-\institute{ITBS -- Information Technology \& Business School, Nabeul, Tunisia}
+\author{Syrine Maaref \qquad Mohamed Aziz Kouch\\ ITBS, Information Technology \& Business School, Nabeul, Tunisia}
 \maketitle
 
 This document gives the complete tables summarized in the paper. All values are produced by \texttt{etude2/tables.py} from the raw outputs of the replication package (\texttt{github.com/syrinemrf/XP-Cube}). Tables~S3 and~S4 belong to the sensitivity analysis added after the runs: all simulations were run a second time with the same seeds, and a second set of metrics was computed on cells fixed by the scores of LR-lin + Platt, identical for all methods. The second run reproduces the \nReproCols{} stored metrics of the \nReproRows{} rows of the first run with a maximal absolute difference of \nReproMax, and the optimizer of CMC (L-BFGS) reported \nLbfgsFail{} convergence failures in \nLbfgsCalls{} fits.
@@ -127,7 +121,4 @@ Dice department $\times$ set & 5.79 [5.34--6.82] & 3.93 [3.84--4.20] \\
 
 \input{fig_roc}
 \input{fig_scale}
-\input{fig_archi}
-\input{fig_lattice}
-\input{fig_star}
 \end{document}

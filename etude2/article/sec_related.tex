@@ -14,9 +14,9 @@ Risk-adjusted O/E comparison is standard in provider profiling, with hierarchica
 
 \paragraph{Positioning.} Table~\ref{tab:related} summarizes the comparison: we take the expectation from an individual-level classifier, the groups from the cube, and the statistic from provider profiling, and we evaluate the aggregate that a BI user reads.
 
-\begin{table}[t]
+\begin{table*}[!t]
 \caption{Comparison with the closest work. \checkmark: addressed; $\circ$: partially; --: not addressed. ``Cell calib.'': agreement of summed probabilities with observed counts per cell is tested; ``Repair'': a recalibration method is proposed or compared; ``Hier.'': OLAP dimensions and hierarchies are used; ``Engine'': implemented in an OLAP engine.}\label{tab:related}
-\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\centering\footnotesize\setlength{\tabcolsep}{8pt}
 \begin{tabular}{@{}llcccc@{}}
 \toprule
 Work & Model / task & Cell calib. & Repair & Hier. & Engine \\
@@ -34,4 +34,4 @@ Funnel plots~\cite{spiegelhalter2005funnel} & risk model given & \checkmark & --
 \textbf{This work} & LR, GBM + recalibration & \checkmark & \checkmark & \checkmark & \checkmark \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}

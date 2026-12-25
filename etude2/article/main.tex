@@ -1,30 +1,26 @@
-\documentclass[runningheads]{llncs}
+\documentclass[conference]{IEEEtran}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
 \fi
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage{flushend}
+\renewcommand{\paragraph}[1]{\par\vspace{2pt}\textit{#1}\hspace{0.5em}}
+\newtheorem{proposition}{Proposition}
 \usepackage{booktabs,multirow,array}
 \usepackage{microtype}\emergencystretch=1.5em
 \usepackage{graphicx}
 \usepackage{xcolor}
-\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning}
-\usepackage{pgfplots}\pgfplotsset{compat=1.18}
-\usepgfplotslibrary{groupplots}
 \usepackage[hidelinks]{hyperref}
-\usepackage{orcidlink}
 \renewcommand\UrlFont{\color{blue}\rmfamily}
 \newcommand{\gen}[1]{gen/#1}
 \input{gen/nums}
-\definecolor{serA}{HTML}{257DE0}\definecolor{serB}{HTML}{F47230}\definecolor{serC}{HTML}{00B894}\definecolor{serD}{HTML}{F2A600}
-\pgfplotsset{discard if not/.style 2 args={x filter/.append code={\edef\tempa{\thisrow{#1}}\edef\tempb{#2}\ifx\tempa\tempb\else\def\pgfmathresult{inf}\fi}}}
 
 \begin{document}
 \title{Do Summed Probabilities Add Up?\\ Auditing and Repairing the Calibration of Predictive Measures along OLAP Hierarchies}
-\titlerunning{Calibration of Predictive Measures along OLAP Hierarchies}
-\author{Syrine Maaref \and Mohamed Aziz Kouch}
-\authorrunning{S. Maaref and M. A. Kouch}
-\institute{ITBS -- Information Technology \& Business School, Nabeul, Tunisia}
+\author{\IEEEauthorblockN{Syrine Maaref \qquad Mohamed Aziz Kouch}
+\IEEEauthorblockA{ITBS, Information Technology \& Business School\\ Nabeul, Tunisia}}
 \maketitle
 
 \input{sec_abstract}
@@ -35,12 +31,12 @@
 \input{sec_results}
 \input{sec_discussion}
 
-\subsubsection*{Data and code availability.}
+\section*{Data and Code Availability}
 IBM HR Analytics and HR\_comma\_sep are public Kaggle data sets, the Saudi survey is on Mendeley Data, and Credit and Adult are downloaded from OpenML by a script that checks their SHA-256 (Sect.~\ref{sec:setup}). The protocol with its dated addendum, the experiment code and its unit tests, the SQL, MDX and PowerShell scripts and the XMLA definition of the cube, and all raw outputs are in the replication package (\url{https://github.com/syrinemrf/XP-Cube}).
 
-\subsubsection*{Use of AI tools.}
+\section*{Use of AI Tools}
 An AI assistant was used for coding, reference retrieval and editing. Every reference was checked against Crossref or the publisher record; the authors take responsibility for the content.
 
-\bibliographystyle{splncs04}
+\bibliographystyle{IEEEtran}
 \bibliography{refs}
 \end{document}

@@ -1,19 +1,5 @@
-\begin{figure}[h]
+\begin{figure}[!t]
 \centering
-\begin{tikzpicture}[
-  t/.style={draw, align=left, font=\scriptsize, inner sep=2.5pt, text width=#1},
-  h/.style={font=\scriptsize\bfseries},
-  l/.style={semithick}]
-\node[t=30mm, very thick] (fs) at (0,0) {\textbf{FactScore}\\[1pt]
-  \underline{EmployeeKey}, \underline{PolicyKey}\\FoldKey, Origin\\[1pt]
-  $1,\ y,\ \hat p,\ \hat p(1-\hat p)$};
-\node[t=26mm] (fw) at (-4.4,0) {\textbf{FactWorkforce}\\[1pt]\underline{EmployeeKey}\\Headcount, Attrition, Income};
-\node[t=20mm] (pol) at (0,1.7) {\textbf{DimPolicy}\\Platt, CMC, MCB, B1\,\dots};
-\node[t=20mm] (fold) at (3.4,1.2) {\textbf{DimFold}\\fold, repetition};
-\node[t=20mm] (run) at (3.4,-1.2) {\textbf{ModelRun}\\algorithm, seed,\\data SHA-256};
-\node[t=58mm] (dims) at (-2.2,-1.9) {\textbf{Conformed dimensions}\\Job role $\to$ Department, Job level, Tenure band, Over-time, Travel, Data set (train/test)};
-\draw[l] (fs) -- (fw); \draw[l] (fs) -- (pol); \draw[l] (fs) -- (fold); \draw[l] (fs) -- (run);
-\draw[l] (fw.south) -- (fw.south |- dims.north); \draw[l, dashed] (fs.south) -- (fs.south |- dims.north);
-\end{tikzpicture}
+\includegraphics[width=\columnwidth]{figures/star.png}
 \caption{Predictive data mart. The score fact table has one row per (employee, policy); its four additive columns become the measures $N,O,E,V$ of a measure group that shares the conformed dimensions of the descriptive one (dashed: through the workforce fact). Policy and fold are dimensions, so comparing recalibrations or auditing fold by fold is a slice.}\label{fig:star}
 \end{figure}
