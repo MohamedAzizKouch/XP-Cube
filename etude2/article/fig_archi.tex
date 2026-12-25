@@ -1,0 +1,19 @@
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm,
+  b/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=9mm, text width=19mm, inner sep=2pt},
+  a/.style={-{Stealth[length=2mm]}, semithick}]
+\node[b] (src) {HR sources\\(CSV, GRH)};
+\node[b, right=of src] (dw) {SQL Server DW\\star schema};
+\node[b, right=of dw] (ml) {Python: nested CV,\\recalibration,\\provenance};
+\node[b, right=of ml] (fp) {FactScore\\(employee, policy)\\$1,\,y,\,\hat p,\,\hat p(1-\hat p)$};
+\node[b, below=of fp] (cube) {SSAS cube: $N,O,E,V$\\+ conformed dims\\+ Policy dim};
+\node[b, left=of cube] (mdx) {MDX members:\\$z$, funnel, $\varphi$,\\B1 reference};
+\node[b, left=of mdx] (bi) {MDX client:\\observed vs expected,\\flagged cells};
+\draw[a] (src) -- node[above, font=\tiny]{ETL} (dw);
+\draw[a] (dw) -- (ml); \draw[a] (ml) -- (fp); \draw[a] (fp) -- (cube);
+\draw[a] (dw.south) |- ([yshift=-1.5mm]cube.north west) ;
+\draw[a] (cube) -- (mdx); \draw[a] (mdx) -- (bi);
+\end{tikzpicture}
+\caption{Architecture. The classifier is trained outside the cube; its out-of-sample scores enter as an additional fact table whose four additive measures make the calibration audit exact at every level.}\label{fig:archi}
+\end{figure}

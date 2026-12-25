@@ -1,7 +1,8 @@
 // 18 - XP-Cube, étude 2 : audit de calibration par cellule en MDX (requêtes à portée de session, sans modifier le cube)
-// Prérequis : groupe de mesures « v Fact Audit » (vue dbo.vFactAudit du script 15) avec les mesures additives
+// Prérequis : groupe de mesures « v Fact Audit » (vue dbo.vFactAudit du script 15), ajouté au cube déployé par le
+// script 22_ajouter_audit_cube.ps1 (définition complète : SSAS/XP_Cube_SSAS_deploye.xmla), avec les mesures additives
 // [Effectif Audit] (somme Effectif), [Observe] (somme), [Attendu] (somme), [Variance Attendue] (somme),
-// et la dimension [Dim Politique]. N, O, E et V étant additifs, chaque formule ci-dessous est EXACTE à
+// et les dimensions [Dim Politique] et [Dim Pli]. N, O, E et V étant additifs, chaque formule ci-dessous est EXACTE à
 // tout niveau (roll-up, drill-down, slice, dice) : aucun calcul d'une moyenne de moyennes.
 
 // (1) Audit d'un niveau : z, entonnoir à 95 %, rapport O/E, signal
@@ -40,10 +41,33 @@ FROM [XP Cube DW];
 // département sur le jeu d'apprentissage, calculé entièrement dans le cube, sans modèle ML.
 WITH
   MEMBER [Measures].[Taux dept appr] AS
-    ( [Measures].[Attrition Observee], [Dim Jeu].[Jeu].&[Apprentissage], [Dim Poste].[Departement].CurrentMember )
-  / ( [Measures].[Effectif],           [Dim Jeu].[Jeu].&[Apprentissage], [Dim Poste].[Departement].CurrentMember )
+    ( [Measures].[Attrition Observee], [Dim Jeu].[Jeu].&[Apprentissage], [Dim Poste].[Departement].CurrentMember, [Dim Niveau].[Niveau].[All] )
+  / ( [Measures].[Effectif],           [Dim Jeu].[Jeu].&[Apprentissage], [Dim Poste].[Departement].CurrentMember, [Dim Niveau].[Niveau].[All] )
   MEMBER [Measures].[Attendu MDX] AS [Measures].[Effectif] * [Measures].[Taux dept appr], FORMAT_STRING = "0.0"
 SELECT { [Measures].[Effectif], [Measures].[Attrition Observee], [Measures].[Attendu MDX] } ON 0,
        NON EMPTY [Dim Poste].[Departement].[Departement].MEMBERS * [Dim Niveau].[Niveau].[Niveau].MEMBERS ON 1
 FROM [XP Cube DW]
 WHERE ( [Dim Jeu].[Jeu].&[Test] );
+
+// Remarque : les requêtes (1) à (3) additionnent les cinq plis. L'article (proposition 3) montre que cet audit
+// « groupé » est biaisé vers z = 0 pour un modèle qui a appris la cellule : l'audit de référence est pli par pli,
+// requêtes (5) et (6). Le seuil |z| > 1,96 de [Signal] est un repère visuel sans correction de multiplicité ; la
+// correction de Benjamini-Hochberg de l'article demande un tri des p-valeurs et se fait côté client (etude.py).
+
+// (5) Audit pli par pli : z de chaque niveau hiérarchique dans chaque pli de test, pour une politique
+WITH MEMBER [Measures].[z] AS IIF([Measures].[Variance Attendue] > 0,
+       ([Measures].[Observe] - [Measures].[Attendu]) / Sqr([Measures].[Variance Attendue]), NULL), FORMAT_STRING = "0.00"
+SELECT [Dim Pli].[Pli].[Pli].MEMBERS * { [Measures].[z] } ON 0,
+       NON EMPTY [Dim Niveau].[Niveau].[Niveau].MEMBERS ON 1
+FROM [XP Cube DW]
+WHERE ( [Dim Politique].[Politique].&[2] );
+
+// (6) Dispersion pli par pli : phi = moyenne, sur les plis et les cellules auditables du pli, de z²
+WITH
+  MEMBER [Measures].[z2] AS (([Measures].[Observe] - [Measures].[Attendu]) ^ 2) / [Measures].[Variance Attendue]
+  MEMBER [Measures].[phi Niveau par pli] AS
+    Avg( [Dim Pli].[Pli].[Pli].MEMBERS,
+         Avg( Filter([Dim Niveau].[Niveau].[Niveau].MEMBERS,
+                     [Measures].[Effectif Audit] >= 30 AND [Measures].[Attendu] >= 5), [Measures].[z2] ) ), FORMAT_STRING = "0.00"
+SELECT [Dim Politique].[Politique].[Politique].MEMBERS ON 0, { [Measures].[phi Niveau par pli] } ON 1
+FROM [XP Cube DW];

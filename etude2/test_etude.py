@@ -83,3 +83,25 @@ def test_pooled_oof_artifact_and_per_fold_fix():
     assert (a.z ** 2).mean() < 0.2            # groupé : dispersion très inférieure à 1, biais
     assert pf["phi_A_f"] > 0.5                # par pli : dispersion proche de 1
     assert pooled.max() < pf["MAE_A_f"]
+
+def test_common_cells_same_for_all_methods():
+    """Complément du 25/12 : avec un score de référence, toutes les méthodes sont auditées sur les mêmes cellules."""
+    cube, G, y, p = toy(1200)
+    L = {"Total": [], "a": ["a"], "b": ["b"], "axb": ["a", "b"]}
+    q = np.clip(p * 0.2, 1e-4, 1)                      # score très bas : moins de cellules avec E >= 5
+    w = (np.arange(len(y)) % 5 == 0).astype(float)     # un « pli » de 240 individus
+    own_p, own_q = e.audit(p, y, cube, L, w=w), e.audit(q, y, cube, L, w=w)
+    assert len(own_q) < len(own_p)                     # sans référence, les ensembles de cellules diffèrent
+    fx_p, fx_q = e.audit(p, y, cube, L, w=w, ref=p), e.audit(q, y, cube, L, w=w, ref=p)
+    assert list(zip(fx_p.level, fx_p.cell)) == list(zip(fx_q.level, fx_q.cell)) == list(zip(own_p.level, own_p.cell))
+    assert np.allclose(fx_p.z, own_p.z)                # la référence auditée par elle-même : audit d'origine
+
+def test_benjamini_yekutieli_is_more_conservative():
+    cube, G, y, p = toy()
+    a = e.audit(p, y, cube, {"a": ["a"], "b": ["b"], "axb": ["a", "b"]})
+    assert a.flag.sum() > 0 and (a.flag_by <= a.flag).all()
+
+def test_lbfgs_counter():
+    cube, G, y, p = toy(500)
+    e.LBFGS[:] = [0, 0]; e.CMC(lams=(1.0,)).fit(p, y, G)
+    assert e.LBFGS == [1, 0]

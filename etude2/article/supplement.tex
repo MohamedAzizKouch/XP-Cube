@@ -1,8 +1,17 @@
 \documentclass[runningheads]{llncs}
 \usepackage{amsmath,amssymb,booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\newcommand{\gen}[1]{gen/#1}
+\definecolor{serA}{HTML}{257DE0}\definecolor{serB}{HTML}{F47230}\definecolor{serC}{HTML}{00B894}\definecolor{serD}{HTML}{F2A600}
+\pgfplotsset{discard if not/.style 2 args={x filter/.append code={\edef\tempa{\thisrow{#1}}\edef\tempb{#2}\ifx\tempa\tempb\else\def\pgfmathresult{inf}\fi}}}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\input{gen/nums}
 \begin{document}
 \title{Supplementary Material\\ Do Summed Probabilities Add Up? Auditing and Repairing the Calibration of Predictive Measures along OLAP Hierarchies}
 \titlerunning{Supplementary material}
@@ -11,11 +20,11 @@
 \institute{ITBS -- Information Technology \& Business School, Nabeul, Tunisia}
 \maketitle
 
-This document gives the complete tables summarized in the paper. All values are produced by \texttt{etude2/tables.py} from the raw outputs of the replication package (\texttt{github.com/syrinemrf/XP-Cube}).
+This document gives the complete tables summarized in the paper. All values are produced by \texttt{etude2/tables.py} from the raw outputs of the replication package (\texttt{github.com/syrinemrf/XP-Cube}). Tables~S3 and~S4 belong to the sensitivity analysis added after the runs: all simulations were run a second time with the same seeds, and a second set of metrics was computed on cells fixed by the scores of LR-lin + Platt, identical for all methods. The second run reproduces the \nReproCols{} stored metrics of the \nReproRows{} rows of the first run with a maximal absolute difference of \nReproMax, and the optimizer of CMC (L-BFGS) reported \nLbfgsFail{} convergence failures in \nLbfgsCalls{} fits.
 
 \begin{table}[h]
 \centering
-\caption{Audit on real data, all models. Global metrics on pooled out-of-fold scores; cell metrics fold by fold, except the column ``pooled''. Means over 10 (IBM HR), 3 (HR\_comma\_sep) and 10 (Saudi) repetitions.}
+\caption{Audit on real data, all models. Global metrics on pooled out-of-fold scores; cell metrics fold by fold, except the column ``pooled''. Means over 10 (IBM HR), 3 (HR\_comma\_sep), 10 (Saudi), 3 (Credit) and 3 (Adult) repetitions.}
 \scriptsize\setlength\tabcolsep{2.1pt}
 \begin{tabular}{@{}lccc ccc cc cc@{}}
 \toprule
@@ -30,13 +39,52 @@ Model & Brier & AUC & ECE & MAE & $\varphi$ & $\varphi$ pooled & MAE & $\varphi$
 
 \begin{table}[h]
 \centering
-\caption{True cell error $\mathrm{TCE}$ (points of rate, fold-wise; 100 replications on IBM HR, 30 on HR\_comma\_sep and Saudi). Columns 4--9: $\mathrm{TCE}_{\mathcal A}$ after each post-processing; last column: $\mathrm{TCE}_X$ after CMC / after MCB.}
+\caption{True cell error $\mathrm{TCE}$ (points of rate, fold-wise, cells audited by each method's own scores: primary analysis; 100 replications on IBM HR, 50 in W-gbm-oof, 30 on HR\_comma\_sep and Saudi). Columns 4--9: $\mathrm{TCE}_{\mathcal A}$ after each post-processing; last column: $\mathrm{TCE}_X$ after CMC / after MCB.}
 \scriptsize\setlength\tabcolsep{3.2pt}
 \begin{tabular}{@{}lll cccccc c@{}}
 \toprule
 Data & World & Base & none & Platt & Iso. & CMC & CMC-np & MCB & $X$: CMC / MCB \\
 \midrule
 \csname @@input\endcsname gen/tab_sim.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{True cell error as in Table~S2, with the audited cells fixed by the scores of LR-lin + Platt and common to all methods (sensitivity analysis).}
+\scriptsize\setlength\tabcolsep{3.2pt}
+\begin{tabular}{@{}lll cccccc c@{}}
+\toprule
+Data & World & Base & none & Platt & Iso. & CMC & CMC-np & MCB & $X$: CMC / MCB \\
+\midrule
+\csname @@input\endcsname gen/tab_sim_fx.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Pre-specified hypotheses in the three versions of the analysis, each with its own Holm correction over ten tests. Columns as in Table~4 of the paper.}
+\scriptsize\setlength\tabcolsep{4pt}
+\begin{tabular}{@{}lllrcccc@{}}
+\toprule
+H & Data & World & Diff. & 95\,\% interval & Ratio & $p_{\text{Holm}}$ & Confirmed \\
+\midrule
+\csname @@input\endcsname gen/tab_hyp_full.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Classification at the threshold 0.5 (means over the repetitions of 5-fold cross-validation; AUC $\pm$ standard deviation over repetitions). B1 is the MDX baseline (rate of the first cube dimension in the training fold; precision is undefined when it predicts no positive).}
+\scriptsize\setlength\tabcolsep{4pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Data & Model & Accuracy & Precision & Recall & $F_1$ & AUC \\
+\midrule
+\csname @@input\endcsname gen/tab_classif.tex
 \bottomrule
 \end{tabular}
 \end{table}
@@ -76,4 +124,10 @@ Dice department $\times$ set & 5.79 [5.34--6.82] & 3.93 [3.84--4.20] \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\input{fig_roc}
+\input{fig_scale}
+\input{fig_archi}
+\input{fig_lattice}
+\input{fig_star}
 \end{document}

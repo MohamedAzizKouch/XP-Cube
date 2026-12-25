@@ -23,3 +23,7 @@ Mini_projets_SSAS_sujets_1_2_4.docx
 
 # Archive Mendeley d'origine (le CSV nettoyé est dans etude2/data/saudi.csv)
 data/Saudi Employee Attrition Dataset.zip
+
+# Jeux téléchargés par etude2/fetch_openml.py (complément du 25/12)
+etude2/data/adult.csv
+etude2/data/credit.csv

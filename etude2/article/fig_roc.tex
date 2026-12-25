@@ -1,0 +1,27 @@
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1, horizontal sep=5mm, yticklabels at=edge left},
+  width=4.55cm, height=4.4cm, xmin=0, xmax=1, ymin=0, ymax=1,
+  xlabel={False positive rate}, tick label style={font=\scriptsize}, label style={font=\scriptsize}, title style={font=\scriptsize},
+  grid=major, grid style={gray!20}, legend style={font=\tiny, at={(0.97,0.03)}, anchor=south east, draw=none, fill=white, fill opacity=0.8, text opacity=1}]
+\nextgroupplot[title={IBM HR}, ylabel={True positive rate}]
+\addplot[gray!60, dashed, forget plot] coordinates {(0,0) (1,1)};
+\addplot[serA, thick] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_ibm_LR-lin_none.csv}};
+\addplot[serB, thick, densely dashed] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_ibm_LR-cat_none.csv}};
+\addplot[serC, thick, densely dotted] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_ibm_GBM_none.csv}};
+\legend{LR-lin, LR-cat, GBM}
+\nextgroupplot[title={HR\_comma\_sep}]
+\addplot[gray!60, dashed, forget plot] coordinates {(0,0) (1,1)};
+\addplot[serA, thick] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_comma_LR-lin_none.csv}};
+\addplot[serB, thick, densely dashed] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_comma_LR-cat_none.csv}};
+\addplot[serC, thick, densely dotted] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_comma_GBM_none.csv}};
+\nextgroupplot[title={Saudi (real survey)}]
+\addplot[gray!60, dashed, forget plot] coordinates {(0,0) (1,1)};
+\addplot[serA, thick] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_saudi_LR-lin_none.csv}};
+\addplot[serB, thick, densely dashed] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_saudi_LR-cat_none.csv}};
+\addplot[serC, thick, densely dotted] table[x=fpr, y=tpr, col sep=comma]{\gen{roc_saudi_GBM_none.csv}};
+\end{groupplot}
+\end{tikzpicture}
+\caption{ROC curves of the three algorithms on out-of-fold scores (repetition 0).}\label{fig:roc}
+\end{figure}

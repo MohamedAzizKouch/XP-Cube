@@ -1,8 +1,8 @@
 """XP-Cube, étude 2 : audit de calibration par cellule de cube et recalibration (voir PROTOCOLE.md).
 
 Usage :
-  python etude.py real  --data ibm|comma|saudi --reps R --out DIR
-  python etude.py sim   --data ibm|comma|saudi --world lin|cat|int|gbm --reps R --out DIR [--jobs J]
+  python etude.py real  --data ibm|comma|saudi|adult|credit --reps R --out DIR
+  python etude.py sim   --data ibm|comma|saudi --world lin|cat|int|gbm|gbmo --reps R --out DIR [--jobs J]
 """
 import argparse, hashlib, json, os, sys, time, warnings
 os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -22,7 +22,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 IBM = os.environ.get("XP_IBM", os.path.join(HERE, "..", "data", "WA_Fn-UseC_-HR-Employee-Attrition.csv"))  # données du dépôt XP-Cube
 COMMA = os.path.join(HERE, "data", "HR_comma_sep.csv")
 SAUDI = os.path.join(HERE, "data", "saudi.csv")   # produit par prepare_saudi.py à partir du fichier Mendeley
-SHA = {"saudi": "79930c51e34e220828f50527bd5d9fee1b717a8e4a2416132fb2254298029a3f", "ibm": "a5c31e38", "comma": "75c3fa1a5a31d0d13ec70365cd5e1bf2ac6e5fcb4493a7f8a59ddc91d84200e9"}
+ADULT = os.path.join(HERE, "data", "adult.csv")   # produits par fetch_openml.py (OpenML 1590 et 42477)
+CREDIT = os.path.join(HERE, "data", "credit.csv")
+SHA = {"saudi": "79930c51e34e220828f50527bd5d9fee1b717a8e4a2416132fb2254298029a3f", "ibm": "a5c31e38", "comma": "75c3fa1a5a31d0d13ec70365cd5e1bf2ac6e5fcb4493a7f8a59ddc91d84200e9",
+       "adult": "8f970e20c9991979ec0a9ccb65ce97543d678709a2c6f8ef23f7fb32f40adddc",
+       "credit": "952104664a60b6bb1a5bfc27de44de12c13d55cd9e43ce81d8ea0616bf884be8"}
 NMIN, EMIN = 30, 5
 EPS = 1e-6
 
@@ -83,6 +87,41 @@ def load(name):
         f["Sector"] = top(f.Sector); f["Department"] = top(f.Department)
         assert not f.select_dtypes("number").isna().any().any(), "modalité ordinale inconnue"
         Xlin = pd.get_dummies(f, drop_first=True).astype(float)       # ordinaux en entiers, nominaux en indicatrices
+    elif name == "adult":
+        # Adult (recensement américain de 1994, 48 842 lignes) : revenu > 50 000 $. Complément du 25/12 (PROTOCOLE.md).
+        assert sha256(ADULT) == SHA["adult"], "empreinte adult.csv inattendue"
+        d = pd.read_csv(ADULT).drop_duplicates().reset_index(drop=True)
+        y = (d["class"] == ">50K").astype(int).values
+        d = d.drop(columns=["class", "fnlwgt", "education"]).fillna("missing")   # education double education-num
+        d["native-country"] = np.where(d["native-country"] == "United-States", "US", "other")
+        edu = pd.cut(d["education-num"], [0, 8, 9, 10, 12, 13, 16], labels=["<HS", "HS", "some-college", "assoc", "bachelor", "graduate"]).astype(str)
+        cube = pd.DataFrame({
+            "Education": edu, "Occupation": d.occupation, "Workclass": d.workclass,
+            "Hours": pd.cut(d["hours-per-week"], [0, 34, 40, 50, 100], labels=["<35", "35-40", "41-50", ">50"]).astype(str),
+            "AgeBand": pd.cut(d.age, [0, 25, 35, 45, 55, 100], labels=["<=25", "26-35", "36-45", "46-55", ">55"]).astype(str),
+            "Sex": d.sex, "Race": d.race, "Marital": d["marital-status"], "Native": d["native-country"]})
+        A = ["Education", "Occupation", "Workclass", "Hours", "AgeBand"]
+        X = [("Education", "AgeBand"), ("Occupation", "Hours"), ("Workclass", "Education")]
+        R = ["Sex", "Race", "Marital", "Native"]
+        Xlin = pd.get_dummies(d, drop_first=True).astype(float)       # âge, années d'études, heures : effets linéaires
+    elif name == "credit":
+        # Default of Credit Card Clients (Taïwan, 2005, 30 000 lignes, 29 965 sans doublons) : défaut de paiement le mois suivant.
+        assert sha256(CREDIT) == SHA["credit"], "empreinte credit.csv inattendue"
+        d = pd.read_csv(CREDIT).drop_duplicates().reset_index(drop=True)
+        y = d.y.values.astype(int)
+        d = d.drop(columns=["y"])
+        # x1 plafond, x2 sexe, x3 études, x4 situation familiale, x5 âge, x6 état de paiement du dernier mois
+        cube = pd.DataFrame({
+            "PayStatus": d.x6.clip(lower=-1, upper=3).astype(str), "Education": d.x3.where(d.x3.isin([1, 2, 3]), 4).astype(str),
+            "Limit": pd.qcut(d.x1, 5, labels=["Q1", "Q2", "Q3", "Q4", "Q5"]).astype(str),
+            "AgeBand": pd.cut(d.x5, [0, 25, 35, 45, 100], labels=["<=25", "26-35", "36-45", ">45"]).astype(str),
+            "Sex": d.x2.astype(str), "Marriage": d.x4.where(d.x4.isin([1, 2]), 3).astype(str),
+            "PayPrev": d.x7.clip(lower=-1, upper=3).astype(str),
+            "BillQ": pd.qcut(d.x12, 4, labels=["Q1", "Q2", "Q3", "Q4"]).astype(str)})
+        A = ["PayStatus", "Education", "Limit", "AgeBand"]
+        X = [("PayStatus", "Limit"), ("Education", "AgeBand"), ("PayStatus", "AgeBand")]
+        R = ["Sex", "Marriage", "PayPrev", "BillQ"]
+        Xlin = d.astype(float)                                        # tout en entiers, comme dans le fichier d'origine
     else:
         assert sha256(COMMA) == SHA["comma"], "empreinte HR_comma_sep inattendue"
         d = pd.read_csv(COMMA).drop_duplicates().reset_index(drop=True)
@@ -167,6 +206,8 @@ class Iso:
     def predict(self, p, G=None):
         return np.clip(self.m.predict(p), 1e-4, 1 - 1e-4)
 
+LBFGS = [0, 0]   # appels et échecs de convergence de L-BFGS depuis la dernière remise à zéro
+
 def _ridge_logit(l, G, y, lam):
     """log-cotes = a + b*l + G@g, pénalité lam/2*||g||² (a, b libres)."""
     k = G.shape[1]
@@ -177,7 +218,9 @@ def _ridge_logit(l, G, y, lam):
         r = p - y
         return ll, np.concatenate([[r.sum(), r @ l], G.T @ r + lam * g])
     w0 = np.zeros(k + 2); w0[1] = 1.0
-    return minimize(f, w0, jac=True, method="L-BFGS-B", options={"maxiter": 500}).x
+    r = minimize(f, w0, jac=True, method="L-BFGS-B", options={"maxiter": 500})
+    LBFGS[0] += 1; LBFGS[1] += int(not r.success)     # contrôle de convergence (colonnes lbfgs_n et lbfgs_fail)
+    return r.x
 
 class CMC:
     """Recalibration régularisée par attributs du cube (décalage de log-cotes par modalité)."""
@@ -265,15 +308,17 @@ def ece(p, y, b=10):
     o = np.argsort(p); bins = np.array_split(o, b)
     return sum(len(i) / len(p) * abs(y[i].mean() - p[i].mean()) for i in bins)
 
-def audit(p, y, cube, L, truth=None, w=None):
-    """Audit par cellule ; w (0/1) restreint l'audit à un sous-ensemble (un pli de test) sans recalculer les cellules."""
+def audit(p, y, cube, L, truth=None, w=None, ref=None):
+    """Audit par cellule ; w (0/1) restreint l'audit à un sous-ensemble (un pli de test) sans recalculer les cellules.
+    ref : score de référence qui fixe les cellules auditées (N >= 30 et E_ref >= 5), le même pour toutes les méthodes ;
+    sans ref, la règle du protocole s'applique au score audité lui-même (les cellules dépendent alors de la méthode)."""
     rows = []
     w = np.ones(len(p)) if w is None else np.asarray(w, dtype=float)
     for name, cols in L.items():
         g = cell_ids(cube, cols)
         N = np.bincount(g, w); O = np.bincount(g, w * y); E = np.bincount(g, w * p); V = np.bincount(g, w * p * (1 - p))
         T = np.bincount(g, w * truth) if truth is not None else None
-        ok = (N >= NMIN) & (E >= EMIN)
+        ok = (N >= NMIN) & ((E if ref is None else np.bincount(g, w * ref)) >= EMIN)
         for c in np.where(ok)[0]:
             rows.append((name, c, N[c], O[c], E[c], V[c], T[c] if T is not None else np.nan))
     a = pd.DataFrame(rows, columns=["level", "cell", "N", "O", "E", "V", "Tr"])
@@ -282,6 +327,7 @@ def audit(p, y, cube, L, truth=None, w=None):
     m = len(a); r = a.p.rank(method="first"); a["bh"] = (a.p * m / r)
     a["bh"] = np.minimum.accumulate(a.bh.values[np.argsort(-r.values)])[np.argsort(np.argsort(-r.values))].clip(max=1)
     a["flag"] = a.bh < 0.05
+    a["flag_by"] = a.bh * np.sum(1.0 / np.arange(1, m + 1)) < 0.05 if m else False   # Benjamini-Yekutieli (dépendance quelconque)
     return a
 
 def summarize(a, kind):
@@ -314,7 +360,7 @@ def run_split(y, Xlin, Xcat, cube, A, X, seed, bases, truth=None):
         folds[te] = k
     return P, infos, folds
 
-def per_fold(p, y, cube, L, kind, truth, folds):
+def per_fold(p, y, cube, L, kind, truth, folds, ref=None):
     """Audit pli par pli : les prédictions d'un pli viennent d'un modèle indépendant de ses étiquettes.
     (Additionner les prédictions hors échantillon des 5 plis sur une cellule dont le modèle estime le taux
     donne mécaniquement E = O : l'audit groupé est biaisé vers une calibration parfaite.)"""
@@ -329,13 +375,23 @@ def per_fold(p, y, cube, L, kind, truth, folds):
             cnt[f"cells_{k_}_f"] = cnt.get(f"cells_{k_}_f", 0) + int(ss.K.sum())
         if truth is not None:
             bad = (a.E - a.Tr).abs() / a.N > 0.02
-            for nm, v in [("true_bad_f", bad.sum()), ("hit_f", (a.flag & bad).sum()), ("false_flag_f", (a.flag & ~bad).sum())]:
+            for nm, v in [("true_bad_f", bad.sum()), ("hit_f", (a.flag & bad).sum()), ("false_flag_f", (a.flag & ~bad).sum()),
+                          ("hit_by_f", (a.flag_by & bad).sum()), ("false_flag_by_f", (a.flag_by & ~bad).sum())]:
                 cnt[nm] = cnt.get(nm, 0) + int(v)
+        if ref is not None:    # mêmes mesures sur des cellules communes à toutes les méthodes (suffixe _fx)
+            s = summarize(audit(p, y, cube, L, truth, w=(folds == f), ref=ref), kind)
+            for k_ in ["A", "X", "R"]:
+                ss = s[s.kind == k_]
+                for m, v in [("MAE", ss.MAE.mean()), ("phi", ss.phi.mean()), ("TCE", ss.TCE.mean())]:
+                    acc.setdefault(f"{m}_{k_}_fx", []).append(v)
+                cnt[f"cells_{k_}_fx"] = cnt.get(f"cells_{k_}_fx", 0) + int(ss.K.sum())
     out = {k: float(np.nanmean(v)) for k, v in acc.items()}; out.update(cnt)
     return out
 
+REF = ("LR-lin", "Platt")   # score de référence des cellules communes (le même que pour H4 et H5 dans analyse.py)
+
 def evaluate(P, y, cube, L, kind, truth=None, folds=None):
-    rows = []
+    rows = []; ref = P.get(REF)
     for (b, q), p in P.items():
         a = audit(p, y, cube, L, truth); s = summarize(a, kind)
         g = glob(p, y, truth)
@@ -347,7 +403,7 @@ def evaluate(P, y, cube, L, kind, truth=None, folds=None):
             bad = (a.E - a.Tr).abs() / a.N > 0.02
             g["true_bad"] = int(bad.sum()); g["hit"] = int((a.flag & bad).sum()); g["false_flag"] = int((a.flag & ~bad).sum())
         if folds is not None:
-            g.update(per_fold(p, y, cube, L, kind, truth, folds))
+            g.update(per_fold(p, y, cube, L, kind, truth, folds, ref=ref))
         rows.append(dict(base=b, post=q, **g))
     return pd.DataFrame(rows)
 
@@ -366,6 +422,11 @@ def truth_world(world, y, Xlin, Xcat, cube, A, X, seed=12345):
             eta = eta + sh
     elif world == "gbm":
         eta = lg(np.clip(GBM(seed).fit(Xlin, y).predict(Xlin), 0.005, 0.995))
+    elif world == "gbmo":   # complément du 25/12 : probabilités du GBM hors échantillon (5 plis), donc non surajustées
+        p = np.zeros(len(y))
+        for a, b in StratifiedKFold(5, shuffle=True, random_state=seed).split(Xlin, y):
+            p[b] = GBM(seed).fit(Xlin[a], y[a]).predict(Xlin[b])
+        eta = lg(np.clip(p, 0.005, 0.995))
     # recentrer l'intercept pour garder la prévalence réelle
     from scipy.optimize import brentq
     c = brentq(lambda c: expit(eta + c).mean() - y.mean(), -10, 10)
@@ -377,8 +438,10 @@ def sim_rep(args):
     L, kind = levels(A, X, R)
     pt = truth_world(world, y0, Xlin, Xcat, cube, A, X)
     y = (np.random.default_rng(1000 + r).random(len(pt)) < pt).astype(int)
+    LBFGS[:] = [0, 0]
     P, infos, folds = run_split(y, Xlin, Xcat, cube, A, X, seed=r, bases=bases, truth=pt)
     ev = evaluate(P, y, cube, L, kind, truth=pt, folds=folds); ev["rep"] = r
+    ev["lbfgs_n"], ev["lbfgs_fail"] = LBFGS
     return ev
 
 # ---------------------------------------------------------------- programmes
@@ -394,8 +457,9 @@ def main():
         y, Xlin, Xcat, cube, A, X, R = load(a.data); L, kind = levels(A, X, R)
         allP, evs, infos = [], [], []
         for r in range(a.start, a.start + a.reps):
+            LBFGS[:] = [0, 0]
             P, inf, folds = run_split(y, Xlin, Xcat, cube, A, X, seed=r, bases=bases)
-            ev = evaluate(P, y, cube, L, kind, folds=folds); ev["rep"] = r; evs.append(ev)
+            ev = evaluate(P, y, cube, L, kind, folds=folds); ev["rep"] = r; ev["lbfgs_n"], ev["lbfgs_fail"] = LBFGS; evs.append(ev)
             infos += [dict(rep=r, **i) for i in inf]; allP.append(P)
             np.savez_compressed(os.path.join(a.out, f"oof_{a.data}_r{r}.npz"), **{f"{b}|{q}": p for (b, q), p in P.items()}, y=y, folds=folds)
             print(f"rep {r} {time.time() - t0:.0f}s", flush=True)

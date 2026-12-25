@@ -4,7 +4,7 @@
   \usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
 \fi
 \usepackage{amsmath,amssymb}
-\usepackage{booktabs,multirow}
+\usepackage{booktabs,multirow,array}
 \usepackage{microtype}\emergencystretch=1.5em
 \usepackage{graphicx}
 \usepackage{xcolor}
@@ -15,6 +15,7 @@
 \usepackage{orcidlink}
 \renewcommand\UrlFont{\color{blue}\rmfamily}
 \newcommand{\gen}[1]{gen/#1}
+\input{gen/nums}
 \definecolor{serA}{HTML}{257DE0}\definecolor{serB}{HTML}{F47230}\definecolor{serC}{HTML}{00B894}\definecolor{serD}{HTML}{F2A600}
 \pgfplotsset{discard if not/.style 2 args={x filter/.append code={\edef\tempa{\thisrow{#1}}\edef\tempb{#2}\ifx\tempa\tempb\else\def\pgfmathresult{inf}\fi}}}
 
@@ -35,7 +36,7 @@
 \input{sec_discussion}
 
 \subsubsection*{Data and code availability.}
-IBM HR Analytics and HR\_comma\_sep are public Kaggle data sets (licences in Sect.~\ref{sec:setup}). The preregistered protocol, the experiment code, the SQL, MDX and PowerShell scripts of the SSAS implementation, and all raw outputs are in the replication package of the XP-Cube project.
+IBM HR Analytics and HR\_comma\_sep are public Kaggle data sets, the Saudi survey is on Mendeley Data, and Credit and Adult are downloaded from OpenML by a script that checks their SHA-256 (Sect.~\ref{sec:setup}). The protocol with its dated addendum, the experiment code and its unit tests, the SQL, MDX and PowerShell scripts and the XMLA definition of the cube, and all raw outputs are in the replication package (\url{https://github.com/syrinemrf/XP-Cube}).
 
 \subsubsection*{Use of AI tools.}
 An AI assistant was used for coding, reference retrieval and editing. Every reference was checked against Crossref or the publisher record; the authors take responsibility for the content.

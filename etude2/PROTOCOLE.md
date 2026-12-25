@@ -84,3 +84,42 @@ n'intervient jamais.
 
 Exploratoires déclarées : LR-cat contre CMC (réentraîner ou recalibrer ?), GBM, isotonique,
 CMC-np, taux de faux signalements de l'audit dans W-lin, puissance dans W-cat, IBM entier.
+
+---
+
+## Statut du protocole et compléments du 25/12/2026
+
+Cette section a été ajoutée **après** les calculs de confirmation. Le texte ci-dessus n'a pas été modifié.
+
+**Statut.** Le protocole a été écrit avant les calculs de confirmation, mais il n'a pas été déposé dans un
+registre externe (OSF, AsPredicted) et il est entré dans le dépôt Git public dans le même commit que les
+résultats (`00bc3be`). Un tiers ne peut donc pas vérifier l'ordre des opérations. L'article parle pour cette
+raison d'hypothèses « fixées à l'avance » (*pre-specified*) et non « préenregistrées ».
+
+**Écarts déjà déclarés dans l'article.** (1) Audit pli par pli au lieu de l'audit groupé (proposition 3).
+(2) Jeu saoudien ajouté après l'écriture du protocole : exploratoire.
+
+**Compléments du 25/12, tous exploratoires ou de sensibilité, décidés après lecture des résultats et après
+une relecture critique de l'étude :**
+
+1. **Cellules communes (sensibilité de H1 à H3).** La règle « cellule auditée si N ≥ 30 et E ≥ 5 » était
+   appliquée au score de chaque méthode : deux méthodes pouvaient être comparées sur des ensembles de
+   cellules légèrement différents. Toutes les simulations sont refaites avec les mêmes graines
+   (`jobs2.txt`, `vague2.py`, sorties dans `out/run2`). Le code calcule en plus les mêmes mesures sur des
+   cellules fixées par le score de LR-lin + Platt (colonnes `_fx`), comme H4 et H5 le faisaient déjà.
+   `analyse.py` vérifie que les colonnes de la première exécution sont reproduites à l'identique, puis
+   donne les tests H1 à H3 dans les deux versions. La version d'origine reste la version principale.
+2. **W-gbm-oof.** Dans W-gbm, la vérité est la prédiction du GBM sur ses propres données d'apprentissage,
+   donc surajustée. Monde ajouté : même GBM, prédictions hors échantillon (5 plis), 50 tirages, IBM.
+3. **Deux grands jeux réels**, pour savoir si l'effet vu sur HR_comma_sep (simulé) existe sur des données
+   réelles de taille comparable : *Default of Credit Card Clients* (OpenML 42477, 30 000 lignes, 29 965 sans doublons) et *Adult*
+   (OpenML 1590, 48 790 lignes sans doublons), 3 répétitions chacun. Cubes définis dans `etude.py`
+   (`load`) avant tout calcul sur ces jeux ; aucune variante de cube n'a été essayée. Fichiers téléchargés
+   par `fetch_openml.py`, empreintes SHA-256 contrôlées.
+4. **Benjamini–Yekutieli** en plus de Benjamini–Hochberg (dépendance entre cellules emboîtées).
+   Précision : BH est appliqué dans chaque pli, sur toutes les cellules auditables de tous les niveaux,
+   cellule « Total » comprise ; les signalements sont additionnés sur les plis.
+5. **p-valeurs de bootstrap** : (k + 1)/(B + 1) au lieu de k/B, pour ne jamais afficher 0.
+6. **Convergence de L-BFGS** (CMC) enregistrée pour chaque tirage (`lbfgs_n`, `lbfgs_fail`).
+7. **Cube SSAS** : groupe de mesures d'audit ajouté au cube déployé (script 22) et comparaison
+   MDX contre Python cellule par cellule (scripts 23 et 24).
