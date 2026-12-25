@@ -1,0 +1,744 @@
+% !TeX program = pdflatex
+% Article XP-Cube (document unique, mis à jour au fil des étapes)
+% Compilation Overleaf : pdflatex (x2). Gabarit IEEEtran (conference).
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{listings}
+\usepackage{url,xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.12}
+\setlist{nosep,leftmargin=*,topsep=2pt}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,
+        keepspaces=true,showstringspaces=false,frame=single,framerule=0.2pt,
+        xleftmargin=0pt,aboveskip=3pt,belowskip=3pt}
+
+
+\newcommand{\todo}[1]{\textcolor{red}{[À compléter : #1]}}
+
+\begin{document}
+
+\title{XP-Cube : intégrer des probabilités d'attrition calibrées dans un cube OLAP SSAS et évaluer la fiabilité de leur agrégation}
+
+\author{
+\IEEEauthorblockN{Mohamed Aziz Kouch \& Syrine Maaref}
+\IEEEauthorblockA{
+Business Intelligence Engineering\\
+ITBS Nabeul, Tunisie}
+}
+
+\maketitle
+
+\begin{abstract}
+Un cube OLAP classique est descriptif : il agrège des indicateurs historiques sans projection. Une façon courante de le rendre prédictif consiste à stocker la probabilité fournie par un classifieur comme un fait et à laisser le cube la sommer, de sorte que chaque cellule affiche un nombre attendu d'événements. Nous étudions si ces sommes sont fiables dans les cellules que le cube permet d'afficher. Sur le jeu synthétique IBM HR Analytics (1\,470 employés, 16,1\,\% d'attrition), nous intégrons dans un cube SSAS multidimensionnel les probabilités d'un seul modèle final, entraîné hors du cube. Nous définissons des mesures additives (effectif, départs observés, départs estimés, variance) et des indicateurs de fiabilité par cellule. Les données étant transversales, ces sommes ne sont pas des prévisions à horizon futur. Nous reproduisons d'abord le protocole de Jia (2026), puis nous comparons plusieurs stratégies de gestion du déséquilibre et de calibration. Les huit valeurs de ROC-AUC et de PR-AUC reproduites tombent dans les intervalles publiés. Le rééquilibrage par SMOTE ou par pondération gonfle les probabilités moyennes (0,23 à 0,25 pour une prévalence de 0,16), alors que la régression logistique sans rééquilibrage est presque calibrée. Sur le test, la calibration a un effet négligeable sur le Brier, et au niveau Département le modèle ne fait pas mieux que le taux global ; au niveau Département--Poste il fait mieux en apparence, mais peu de cellules sont assez grandes et aucun intervalle de confiance n'exclut zéro. Ces résultats reposent sur 71 départs et restent exploratoires. Les totaux SQL et MDX coïncident et le traitement du cube passe à l'échelle jusqu'à 1,47 million de lignes de faits.
+\end{abstract}
+
+\begin{IEEEkeywords}
+OLAP, SSAS, calibration probabiliste, SHAP, attrition, IBM HR Analytics, MDX.
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+
+Les cubes OLAP agrègent des indicateurs passés (effectifs, masse salariale, absentéisme) selon des hiérarchies, avec les opérations de forage, de tranche et de pivot. Pour les rendre prédictifs, la pratique la plus simple consiste à calculer hors du cube un score par individu, à le charger comme un fait, puis à le sommer le long des hiérarchies. Cette pratique suppose que la somme des probabilités individuelles donne le bon nombre d'événements dans chaque cellule, ce qui n'est vrai que si les probabilités sont bien calibrées \emph{cellule par cellule}, et pas seulement en moyenne globale.
+
+Nous étudions ce problème sur l'attrition des employés. Le jeu IBM HR Analytics \cite{kaggleibm} est synthétique et transversal : il ne contient aucune date de départ. Nous ne produisons donc \emph{aucune prévision à un horizon futur} ; nous estimons, pour chaque employé, la probabilité d'appartenir à la classe \texttt{Attrition}=\texttt{Yes} sachant ses caractéristiques, et nous étudions la somme de ces probabilités dans les cellules du cube. Notre contribution porte sur la fiabilité de l'agrégation OLAP, non sur la prévision temporelle.
+
+\textbf{Question de recherche.}
+\begin{quote}\emph{Comment intégrer des probabilités d'attrition calibrées dans un cube OLAP SSAS multidimensionnel, tout en garantissant la cohérence de leur agrégation et en évaluant la fiabilité statistique des indicateurs obtenus à différents niveaux organisationnels ?}\end{quote}
+
+\textbf{Contributions.} Nous ne revendiquons pas comme nouvelles les techniques de ML, de calibration, de SHAP ou d'OLAP prises isolément ; l'apport est leur intégration et leur évaluation multidimensionnelle.
+\begin{itemize}
+    \item \textbf{C1} : un schéma en étoile et un cube SSAS qui portent les mesures $N$, $O$, $E$ (somme de probabilités calibrées), les ratios dérivés et des indicateurs de fiabilité par cellule, avec les règles d'additivité et de non-additivité.
+    \item \textbf{C2} (contribution principale) : une comparaison des probabilités brutes et calibrées par le score de Brier, les courbes de fiabilité, l'ECE et les erreurs entre observé et estimé aux niveaux du cube, avec leur sensibilité à la taille des groupes.
+    \item \textbf{C3} : l'intégration d'explications SHAP, en distinguant explication individuelle, contribution moyenne signée et importance moyenne absolue.
+    \item \textbf{C4} : une évaluation technique d'un cube enrichi contre un cube descriptif de référence (temps de traitement, taille, requêtes MDX, cohérence SQL/SSAS).
+\end{itemize}
+
+\textbf{Hypothèses.} Elles sont formulées pour pouvoir être réfutées.
+\begin{itemize}
+    \item \textbf{H0} : avec le même découpage que Jia, nos ROC-AUC et PR-AUC de test sont comprises dans les intervalles à 95\,\% qu'il publie pour chacun de ses quatre modèles.
+    \item \textbf{H1} : la calibration modifie le score de Brier et l'ECE du modèle final sur le test ; le sens et l'ampleur sont inconnus a priori.
+    \item \textbf{H2} : la calibration modifie l'erreur de comptage $|O-E|$ aux niveaux Département et Département--Poste.
+    \item \textbf{H3} : le modèle final se distingue des baselines B0 à B2 par sa discrimination et à au moins un niveau fin ; au niveau Département, B1 peut être difficile à battre.
+    \item \textbf{H4} : le traitement complet du groupe de mesures prédictif coûte moins de $1+\delta$ fois celui du groupe descriptif, avec $\delta=20\,\%$ fixé avant la mesure finale.
+\end{itemize}
+
+La section~\ref{sec:related} situe le travail, la section~\ref{sec:data} décrit les données, les sections~\ref{sec:archi} et~\ref{sec:mesures} le modèle dimensionnel et les mesures, la section~\ref{sec:proto} les protocoles, la section~\ref{sec:res} les résultats, puis nous discutons les limites.
+
+%=====================================================================
+\section{Travaux connexes et benchmark}\label{sec:related}
+
+\textbf{Prédiction de l'attrition.} Une revue systématique de la littérature recense dix ans de travaux de ML sur le départ des employés \cite{akasheh2024}. Le jeu IBM est un banc d'essai courant : AL-Ali \textit{et al.} \cite{alali2026} combinent boosting et SHAP, et Ma \textit{et al.} \cite{ma2024} comparent des modèles classiques à un grand modèle de langage affiné. Ces travaux évaluent la discrimination ; ils n'étudient pas l'agrégation des probabilités dans un cube.
+
+\textbf{Benchmark de Jia (2026).} Jia \cite{jia2026} (\textit{Scientific Reports}, vol.~16, art.~31038, publié le 6 juillet 2026, accès libre) propose un protocole d'analyse SHAP à quatre couches sur IBM (importance globale, effet des variables, interactions, explications locales et cohortes), avec un balayage de seuil, un audit d'équité et une validation externe. C'est notre benchmark central. Le Tableau~\ref{tab:jia} distingue ce qu'il décrit de ce qu'il ne précise pas. Deux de ses constats guident notre protocole : XGBoost n'est pas statistiquement distinguable de la régression logistique en ROC-AUC, et l'estimation à graine 42 se situe dans le bas de la dispersion entre graines (ROC-AUC moyen 0,815 sur cinq graines, contre 0,773 pour la graine 42). Jia n'applique pas d'étape de calibration : il lit le score de Brier comme un indice provisoire et recommande un contrôle formel avant tout déploiement. C'est ce contrôle que nous réalisons.
+
+\begin{table*}[t]
+\centering
+\caption{Protocole de Jia (2026) sur IBM HR Analytics : éléments décrits et informations non précisées dans le texte}
+\label{tab:jia}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{.12\textwidth}Yp{.30\textwidth}@{}}
+\toprule
+\textbf{Élément} & \textbf{Décrit par Jia} & \textbf{Non précisé dans le texte}\\
+\midrule
+Données & 1\,470 observations, 35 variables ; 237 \texttt{Yes} (16,1\,\%) ; jeu décrit comme fictif & version et ordre des lignes du fichier utilisé\\
+Prétraitement & 4 colonnes supprimées (3 constantes et \texttt{EmployeeNumber}) ; \texttt{Gender}, \texttt{OverTime} codés en \{0,1\} ; one-hot de 5 variables nominales ; ordinales conservées en entiers ; 49 variables ; standardisation pour la régression logistique seulement & options d'encodage (catégorie de référence), ordre exact des étapes\\
+Découpage & stratifié 7:3, graine 42 ; test de 441 employés (370 \texttt{No}, 71 \texttt{Yes}) & fonction et options exactes\\
+Déséquilibre & SMOTE appliqué dans chaque pli d'entraînement uniquement, via un \texttt{Pipeline} d'imbalanced-learn & paramètres de SMOTE ; traitement lors de l'ajustement final\\
+Réglage & validation croisée stratifiée à 5 plis sur l'entraînement, critère ROC-AUC ; grilles par modèle (XGBoost, Random Forest, LightGBM, régression logistique) & paramètres fixés hors grille, graines des modèles\\
+Évaluation & accuracy, précision, rappel, F1, ROC-AUC, PR-AUC, Brier ; IC à 95\,\% par 1\,000 rééchantillonnages bootstrap stratifiés ; différences d'AUC par bootstrap apparié ; seuil 0,5 puis balayage de 0,10 à 0,90 & graine du bootstrap\\
+Calibration & aucune étape de calibration (sigmoïde, isotonique) ni courbe de fiabilité décrite ; le score de Brier est lu comme un indice provisoire, avec recommandation d'un contrôle formel avant déploiement & ---\\
+SHAP & XGBoost comme modèle d'explication ; \texttt{TreeExplainer} (\texttt{tree\_path\_dependent}) sur le test ; dummies resommées par variable ; contributions en log-odds & ---\\
+Robustesse & pipeline répété pour les graines 0, 1, 7, 21, 2024 ; ROC-AUC moyen 0,815 (écart-type 0,009), contre 0,773 pour la graine 42 & ---\\
+Environnement & Python 3.12 ; scikit-learn 1.8.0 ; xgboost 3.2.0 ; lightgbm 4.6.0 ; imbalanced-learn 0.14.1 ; shap 0.51.0 ; numpy 2.4.6 ; pandas 3.0.3 & ---\\
+Code & dépôt Zenodo \cite{jiazenodo} (scripts, sorties, guide de reproduction) ; les données IBM n'y sont pas redistribuées & contenu du dépôt non encore examiné par nous : non examiné à ce stade\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{Calibration et explicabilité.} Les probabilités d'un classifieur ne sont pas toujours calibrées ; Niculescu-Mizil et Caruana comparent les méthodes de calibration (sigmoïde de Platt, régression isotonique) \cite{niculescu2005}, et l'ECE mesure l'écart entre confiance et fréquence observée \cite{naeini2015}. SHAP attribue la sortie d'un modèle aux variables \cite{lundberg2017,lundberg2020}.
+
+\textbf{Positionnement.} Le Tableau~\ref{tab:vs} résume la continuité avec Jia et l'apport d'XP-Cube : mêmes données, mêmes modèles et même découpage pour la reproduction, puis une extension qui porte sur la calibration, l'agrégation et le cube.
+
+\begin{table}[t]
+\centering
+\caption{Jia (2026) versus XP-Cube}
+\label{tab:vs}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{.17\columnwidth}YY@{}}
+\toprule
+\textbf{Aspect} & \textbf{Jia (2026)} & \textbf{XP-Cube}\\
+\midrule
+Unité d'analyse & employé & employé \emph{et} cellule du cube\\
+Modèles & XGBoost, RF, LightGBM, LR ; XGBoost expliqué & mêmes quatre modèles ; un seul modèle final\\
+Déséquilibre & SMOTE dans les plis & SMOTE comparé à pondération et à l'absence de traitement\\
+Calibration & non appliquée & sigmoïde ou isotonique, évaluées\\
+Qualité probabiliste & Brier & Brier, fiabilité, ECE, erreurs par cellule\\
+Explicabilité & quatre couches SHAP & contributions SHAP navigables par groupe\\
+OLAP / SSAS & absent & étoile, mesures MDX, KPI, coût de traitement\\
+Équité & audit par sous-groupes & audit en extension (extension)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=====================================================================
+\section{Données}\label{sec:data}
+
+Le jeu IBM HR Analytics compte 1\,470 observations et 35 colonnes ; la cible \texttt{Attrition} (\texttt{Yes} = classe positive) concerne 237 employés (16,1\,\%). Kaggle le décrit comme un jeu fictif créé par des data scientists d'IBM \cite{kaggleibm}. La page affiche la licence « Database: Open Database, Contents: Database Contents » (consultation du 17 octobre 2026) ; le texte juridique complet devra être relu avant toute redistribution de données dérivées. L'empreinte SHA-256 du fichier d'origine (fins de ligne CRLF) est \texttt{a5c31e38\dots 7659}.
+
+\textbf{Limites.} (i) Le jeu est synthétique : aucune conclusion sur des populations réelles. (ii) Il est transversal : ni prévision ni suivi dans le temps. (iii) \texttt{Age}, \texttt{Gender} et \texttt{MaritalStatus} sont des attributs sensibles. (iv) Le faible effectif limite la taille des cellules d'un cube : le département Human Resources compte 19 employés dans le jeu de test.
+
+\textbf{Préparation.} Les deux protocoles partagent le même encodage : suppression de \texttt{EmployeeCount}, \texttt{Over18}, \texttt{StandardHours} et de l'identifiant (conservé comme clé métier, jamais comme variable explicative) ; \texttt{Gender} et \texttt{OverTime} codés en \{0,1\} ; one-hot des cinq variables nominales (\texttt{BusinessTravel}, \texttt{Department}, \texttt{EducationField}, \texttt{JobRole}, \texttt{MaritalStatus}, soit 24 colonnes) ; variables ordinales conservées en entiers. On obtient 49 variables, comme chez Jia. La standardisation est apprise dans le pipeline sur l'apprentissage seul. Le découpage est stratifié 7:3 avec la graine 42 : 1\,029 employés d'apprentissage et 441 de test (370 \texttt{No}, 71 \texttt{Yes}). Les effectifs de test par département (19, 293 et 129) sont ceux de la cohorte de Jia, ce qui est cohérent avec un découpage identique sans le prouver.
+
+\textbf{Pas de dimension Date.} Nous ne créons ni date de départ artificielle, ni faux instantanés, ni horizon temporel. Une date d'exécution peut figurer dans une table technique de traçabilité, mais ce n'est pas une dimension métier. Le cube fonctionne sans dimension Date ; l'ancienneté est un attribut descriptif, non un axe temporel. Reconstruire des dates à partir de \texttt{YearsAtCompany} donnerait l'apparence d'une validation temporelle que les données ne permettent pas.
+
+%=====================================================================
+\section{Architecture et modèle dimensionnel}\label{sec:archi}
+
+\textbf{Architecture.} La Fig.~\ref{fig:archi} montre les responsabilités. Python, hors cube, prépare les données, reproduit le benchmark, sélectionne un modèle, le calibre, calcule SHAP et exporte les scores. SQL Server stocke le schéma en étoile \cite{kimball2013}. SSAS multidimensionnel expose mesures, hiérarchies, KPI et requêtes MDX, sans inférence à la requête. Power BI ou Excel restitue. L'évaluation statistique et les tests de performance SSAS sont deux flux distincts. Le suivi complet d'expériences (registre, CI/CD, supervision de dérive) est hors périmètre ; nous conservons seulement la reproductibilité : versions de bibliothèques, graines, paramètres et provenance des scores, regroupés dans une table technique \texttt{ModelRun} à une seule ligne.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  >=Stealth, font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, align=center, text width=30mm, minimum height=12mm, inner sep=2pt},
+  py/.style={box, fill=blue!10},
+  sq/.style={box, fill=green!12},
+  ev/.style={box, fill=orange!18},
+  gap/.style={font=\tiny, fill=white, inner sep=1pt}
+]
+\node[py] (n1) at (0,0)      {\textbf{1. IBM HR Analytics}\\1\,470 $\times$ 35\\cible \texttt{Attrition}};
+\node[py] (n2) at (35.5mm,0) {\textbf{2. Préparation Python}\\encodage, 49 variables\\découpage 70/30};
+\node[py] (n3) at (71mm,0)   {\textbf{3. Reproduction de Jia}\\XGBoost, RF, LightGBM, LR\\(protocole A)};
+\node[py] (n4) at (106.5mm,0){\textbf{4. Sélection du modèle final}\\validation interne\\(protocole B)};
+\node[py] (n5) at (142mm,0)  {\textbf{5. Calibration + SHAP}\\ajustées sans le test\\final};
+\node[sq] (n6) at (0,-30mm)      {\textbf{6. Export des scores}\\1 ligne par employé\\(un seul modèle)};
+\node[sq] (n7) at (35.5mm,-30mm) {\textbf{7. SQL Server}\\schéma en étoile\\\texttt{ModelRun}};
+\node[sq] (n8) at (71mm,-30mm)   {\textbf{8. SSAS multidim.}\\mesures, KPI, MDX\\rôles de sécurité};
+\node[sq] (n9) at (106.5mm,-30mm){\textbf{9. Power BI / Excel}\\réel vs estimé\\fiabilité par cellule};
+\node[ev] (ev) at (142mm,-30mm)  {\textbf{Évaluation statistique}\\métriques, erreurs par\\cellule, IC};
+\node[ev] (pf) at (71mm,-58mm)   {\textbf{Tests de performance SSAS}\\traitement, taille, requêtes\\(volumes synthétiques)};
+\foreach \a/\b in {n1/n2,n2/n3,n3/n4,n4/n5,n6/n7,n7/n8,n8/n9}{\draw[->] (\a) -- (\b);}
+\draw[->] ([xshift=-8mm]n5.south) -- ++(0,-8mm) -| (n6.north);
+\draw[->, dashed] ([xshift=8mm]n5.south) -- ([xshift=8mm]ev.north);
+\draw[->, dashed] (n8.south) -- (pf.north);
+\node[gap] at (80mm,-15mm) {export des scores individuels};
+\node[gap, right] at (151mm,-15mm) {scores du test final};
+\end{tikzpicture}
+\caption{Architecture d'XP-Cube. Bleu : Python hors cube ; vert : SQL Server, SSAS et restitution ; orange : évaluations (flux pointillés). Aucune boucle MLOps n'est prévue.}
+\label{fig:archi}
+\end{figure*}
+
+\textbf{Schéma en étoile.} La Fig.~\ref{fig:etoile} et le Tableau~\ref{tab:faits} donnent le schéma ; le DDL et les contrôles figurent en annexe. Il n'y a ni dimension Modèle ni partition par modèle : le cube contient un seul modèle. Les probabilités brute et calibrée sont deux colonnes de la même ligne, ce qui permet d'évaluer la calibration sans second modèle. La dimension \texttt{DimJeu} indique si un employé appartient à l'apprentissage ou au test ; elle est liée aux deux faits via \texttt{FactWorkforce}, de sorte qu'effectif, observés et estimés portent sur la même tranche.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  dim/.style={draw, rounded corners=2pt, align=center, text width=32mm, minimum height=9mm, fill=gray!10},
+  rdim/.style={dim, dashed},
+  fct/.style={draw, rounded corners=2pt, align=center, text width=46mm, minimum height=9mm, fill=blue!12}
+]
+\node[fct] (fw) at (0,0.65)  {\textbf{FactWorkforce}\\PK \texttt{EmployeeKey} ; \texttt{Attrition}, \texttt{Effectif}};
+\node[fct] (fp) at (0,-0.65) {\textbf{FactPrediction}\\PK/FK \texttt{EmployeeKey} ; \texttt{ProbBrute}, \texttt{ProbCalibree}};
+\node[draw, dashed, inner sep=4pt, fit=(fw)(fp)] (bus) {};
+\node[dim] (d1) at (-6.3cm,1.5)  {\textbf{DimPoste}\\Département $\rightarrow$ Poste};
+\node[dim] (d2) at (-6.3cm,0)    {\textbf{DimNiveau}\\niveau (1--5)};
+\node[dim] (d3) at (-6.3cm,-1.5) {\textbf{DimHeuresSup}\\\texttt{OverTime}};
+\node[dim] (d4) at (6.3cm,1.5)   {\textbf{DimDeplacement}\\\texttt{BusinessTravel}};
+\node[dim] (d5) at (6.3cm,0)     {\textbf{DimAnciennete}\\bande $\rightarrow$ années};
+\node[dim] (d6) at (6.3cm,-1.5)  {\textbf{DimJeu}\\Apprentissage / Test};
+\foreach \d/\s in {d1/west,d2/west,d3/west}{\draw (\d.east) -- (\d.east -| bus.west);}
+\foreach \d in {d4,d5,d6}{\draw (\d.west) -- (\d.west -| bus.east);}
+\node[rdim] (a1) at (-3.5cm,-3.5) {\textbf{Audit (accès restreint)}\\âge (tranches), genre,\\situation familiale};
+\draw[dashed] (a1.north) -- (a1.north |- bus.south);
+\node[fct, dashed, fill=white] (fa) at (3.2cm,-3.5) {\textbf{FactAttribution} (test)\\employé $\times$ variable : SHAP};
+\node[rdim] (df) at (7.2cm,-3.5) {\textbf{DimFacteurRisque}\\famille $\rightarrow$ variable};
+\draw[dashed] (fa.east) -- (df.west);
+\draw[dashed] (fa.north) -- (fa.north |- bus.south);
+\end{tikzpicture}
+\caption{Schéma en étoile. Les deux tables de faits sont en relation 1:1 (\texttt{EmployeeKey}) et partagent les dimensions via la vue \texttt{vFactPrediction}. Traits pointillés : éléments à accès restreint ou limités au test.}
+\label{fig:etoile}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Tables de faits : grain, clés, mesures}
+\label{tab:faits}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{.2\columnwidth}p{.25\columnwidth}Y@{}}
+\toprule
+\textbf{Table} & \textbf{Grain et clés} & \textbf{Mesures et rôle}\\
+\midrule
+FactWorkforce & une ligne par employé ; PK \texttt{EmployeeKey} ; FK vers les dimensions & Effectif ($=1$), Départs observés, revenu mensuel\\
+FactPrediction & une ligne par employé ; PK=FK \texttt{EmployeeKey} ; \texttt{ModelRunId} unique & Probabilité brute, probabilité calibrée ; origine du score (\texttt{INSAMPLE} ou \texttt{FINAL})\\
+FactAttribution & employé $\times$ variable d'origine ; PK (\texttt{EmployeeKey}, \texttt{FacteurKey}) & contribution SHAP signée et absolue, échelle de sortie\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Hiérarchies.} Département $\rightarrow$ Poste ; niveau de poste (1 à 5, regroupé 1--2, 3, 4--5 comme chez Jia) ; ancienneté en bandes (moins de 2 ans, 2 à 5 ans, plus de 5 ans) ; tranches d'âge réservées à l'audit. Une hiérarchie naturelle exige qu'un membre enfant ait un seul parent. Dans IBM, les 9 intitulés de poste forment 11 couples (Département, Poste) : au moins un intitulé figure dans plusieurs départements. La clé de \texttt{DimPoste} est donc le couple (Département, Poste), ce qui garde la hiérarchie valide ; l'analyse d'un intitulé indépendamment du département passe par un attribut séparé.
+
+\textbf{Règles contre le double comptage.}
+\begin{enumerate}[label=\textbf{R\arabic*.}]
+    \item Un employé a exactement une ligne par table de faits (clé primaire et étrangère) ; contrôle par comptage.
+    \item Une seule version de modèle est chargée ($\mathrm{COUNT(DISTINCT\ ModelRunId)}=1$).
+    \item Chaque dimension est en relation plusieurs-à-un avec les faits : aucun attribut à valeurs multiples. Une dimension non reliée à un groupe de mesures affiche la même valeur pour tous ses membres \cite{msmeasures}.
+    \item \texttt{DimJeu} a « Test » pour membre par défaut, pour ne pas mélanger scores finaux et scores d'apprentissage.
+    \item Les partitions d'un groupe de mesures doivent être exclusives, sous peine de double comptage \cite{mspartitions}.
+\end{enumerate}
+
+%=====================================================================
+\section{Mesures, KPI et règles d'agrégation}\label{sec:mesures}
+
+Soit $g$ une cellule du cube, $y_i\in\{0,1\}$ le statut observé de l'employé $i$ et $p_i$ sa probabilité estimée de la classe \texttt{Yes}. Pour des groupes \emph{disjoints} :
+\begin{equation}
+\begin{aligned}
+N_g&=|g|, & O_g&=\sum_{i\in g}y_i, & E_g&=\sum_{i\in g}p_i,\\
+R_g&=\frac{E_g}{N_g}, & P_g&=\frac{O_g}{N_g}, & \Delta_g&=O_g-E_g .
+\end{aligned}\label{eq:mesures}
+\end{equation}
+$E_g$ est une \emph{somme de probabilités de la classe d'attrition dans un échantillon transversal} ; ce n'est ni une prévision de départs sur une période future, ni un nombre certain de cas. Pour deux groupes disjoints $g$ et $h$, $N$, $O$ et $E$ sont additifs ; $R$ et $P$ ne le sont pas, car $R_{g\cup h}=(N_gR_g+N_hR_h)/(N_g+N_h)$. Ces ratios sont donc des mesures calculées (ratio de sommes), jamais des moyennes de ratios.
+
+Une quatrième mesure additive, $V_g=\sum_{i\in g}p_i(1-p_i)$, rend exacts à tout niveau du cube l'écart standardisé $z_g=(O_g-E_g)/\sqrt{V_g}$, une bande d'entonnoir $E_g\pm1{,}96\sqrt{V_g}$ et la dispersion par niveau $\varphi_L=|G_L|^{-1}\sum_{g\in G_L} z_g^2$, voisine de 1 si les probabilités sont calibrées et les départs indépendants.
+
+\textbf{Mesures du cube.} Effectif ($N$), Départs observés ($O$), Départs estimés bruts et calibrés ($E$, deux mesures de somme), $V$ ; calculées : Proportion estimée ($R$), Proportion observée ($P$), Écart $\Delta$, Fiabilité d'effectif (drapeau $N_g\ge n_{\min}$). Le KPI « Risque d'attrition » prend pour valeur $R_g$ et pour objectif la proportion observée globale.
+
+\textbf{Indicateurs de fiabilité par cellule.} (i) L'effectif $N_g$ et le drapeau $N_g\ge n_{\min}=30$, avec $E_g\ge5$ et $N_g-E_g\ge5$ ; (ii) un intervalle de Wilson pour $P_g$, défini même si $O_g=0$ \cite{brown2001} ; (iii) $V_g$ et $z_g$ comme repères descriptifs ; (iv) pour les cellules éligibles, une p-valeur exacte pour $O_g$ par la loi de Poisson-binomiale, calculée par programmation dynamique plutôt que par approximation normale. L'indépendance des départs est une \emph{hypothèse} que nous ne vérifions pas : des employés d'un même département ou d'un même manager peuvent être corrélés, ce qui rendrait les intervalles trop étroits.
+
+\textbf{Exemple MDX} (requête de l'annexe, non exécutée ; les valeurs par département ont été lues dans le navigateur du cube) :
+\begin{lstlisting}
+SELECT { [Measures].[Effectif],
+  [Measures].[Attrition Observee],
+  [Measures].[Prob Calibree],
+  [Measures].[Ecart O-E] } ON COLUMNS,
+ [Dim Poste].[Departement]
+   .[Departement].Members ON ROWS
+FROM [XP Cube DW]
+WHERE ([Dim Jeu].[Jeu].[Test]);
+\end{lstlisting}
+
+%=====================================================================
+\section{Protocoles expérimentaux}\label{sec:proto}
+
+Deux protocoles restent strictement séparés (Tableau~\ref{tab:proto}). Ils emploient le même découpage de référence, afin que le protocole A soit comparable aux valeurs publiées par Jia.
+
+\begin{table*}[t]
+\centering
+\caption{Protocole A (reproduction) et protocole B (extension XP-Cube)}
+\label{tab:proto}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{.11\textwidth}YY@{}}
+\toprule
+\textbf{Étape} & \textbf{A --- Reproduction de Jia} & \textbf{B --- Extension XP-Cube}\\
+\midrule
+Objectif & retrouver le benchmark ; comparaison aux valeurs publiées & produire des probabilités calibrées et choisir un modèle final\\
+Données et variables & IBM, 49 variables, mêmes colonnes supprimées & identiques\\
+Découpage & stratifié 7:3, graine 42 (test : 441 employés) & identique ; le test ne sert qu'à l'évaluation finale\\
+Déséquilibre & SMOTE dans les plis (\texttt{Pipeline}) & comparaison de trois stratégies : aucune, pondération des classes, SMOTE dans les plis\\
+Réglage & 5 plis stratifiés, critère ROC-AUC, grilles de Jia & mêmes grilles ; critère : score de Brier sur validation interne ; 5 plis répétés 2 fois\\
+Calibration & aucune & sigmoïde ou isotonique, ajustée sur des plis internes de l'entraînement \cite{niculescu2005}\\
+Évaluation & les quatre modèles sur le test, métriques et IC bootstrap de Jia & un seul modèle retenu, évalué \emph{une fois} sur le test\\
+Sélection & aucune (reproduction) ; résultats de test jamais utilisés pour choisir & critères multiples sur l'apprentissage seul (ci-dessous)\\
+Usage des résultats & comparaison aux valeurs publiées uniquement & scores chargés dans le cube\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\textbf{Protocole A (reproduction).} Quatre modèles (XGBoost \cite{chen2016}, Random Forest \cite{breiman2001}, LightGBM \cite{ke2017}, régression logistique) sont ajustés avec les grilles de Jia ; SMOTE \cite{chawla2002,lemaitre2017} est appliqué dans chaque pli d'apprentissage seulement, via un pipeline d'\emph{imbalanced-learn}, et le réglage utilise 5 plis stratifiés sur la ROC-AUC. Les intervalles à 95\,\% sont obtenus par 1\,000 rééchantillonnages bootstrap stratifiés du test. Les paramètres que Jia ne précise pas (options de SMOTE, graines des modèles, graine du bootstrap) sont fixés par défaut et signalés dans le code. Nous n'affirmons pas une reproduction exacte : nos versions de bibliothèques diffèrent des siennes (scikit-learn 1.9.1 contre 1.8.0, xgboost 3.5.0 contre 3.2.0, lightgbm 4.7.0 contre 4.6.0) et nous n'avons pas examiné son dépôt de code \cite{jiazenodo}. Critères d'acceptation fixés a priori : le test contient 370 \texttt{No} et 71 \texttt{Yes}, et les ROC-AUC et PR-AUC tombent dans les intervalles publiés (H0).
+
+\textbf{Protocole B (extension), sans fuite.} Le prétraitement, le réglage des hyperparamètres, la calibration et la sélection n'utilisent que l'apprentissage (1\,029 employés). Pour chaque couple (modèle, stratégie de déséquilibre : aucune, pondération des classes, SMOTE), les hyperparamètres sont réglés par validation croisée à 5 plis sur la ROC-AUC. Chacun des 36 candidats (4 modèles $\times$ 3 stratégies $\times$ 3 versions des probabilités : brutes, sigmoïde, isotonique) est ensuite évalué par validation croisée répétée $5\times2$ sur l'apprentissage. La calibration est ajustée sur des plis internes (\texttt{CalibratedClassifierCV}, 5 plis) avec le pipeline entier comme estimateur, de sorte que SMOTE ne touche que la partie d'entraînement. Limite assumée : les hyperparamètres sont réglés sur tout l'apprentissage puis évalués par validation croisée sur ce même ensemble, d'où un léger optimisme interne.
+
+\textbf{Règle de sélection (figée avant toute lecture du test).} (1) On retient les candidats dont la PR-AUC et la ROC-AUC sont à moins d'une erreur standard du meilleur ; (2) parmi eux, on prend le meilleur Brier et on garde ceux dont le Brier est à moins d'une erreur standard de ce meilleur \cite{hastie2009} ; (3) à performances proches, on préfère le plus simple (régression logistique avant modèles d'arbres, pas de rééquilibrage avant pondération avant SMOTE, probabilités brutes avant calibrées). Les erreurs par cellule OLAP du test ne servent jamais à choisir le modèle. Le modèle retenu est ensuite réajusté sur l'apprentissage et évalué \emph{une seule fois} sur le test.
+
+\textbf{Statut des scores dans le cube.} Le cube distingue deux origines (\texttt{ScoreOrigine}) : \texttt{FINAL} (441 employés du test, absents de l'apprentissage et de la calibration), seule origine utilisée pour la validation scientifique, et \texttt{INSAMPLE} (1\,029 employés d'apprentissage), scores optimistes réservés aux vérifications techniques. Des scores hors échantillon issus d'une validation croisée existent en Python ; ils ne sont pas chargés dans le cube, car la validation interne a servi au choix du modèle et ils ne constituent donc pas un test indépendant.
+
+\textbf{Évaluation multidimensionnelle.} Les niveaux sont limités, vu l'effectif : L0 global ; L1 Département (3 cellules) ; L2 Département--Poste (11 cellules). Les cellules sont jugées par inférence si $N_g\ge30$ et $E_g\ge5$, et affichées en descriptif sinon. Les baselines utilisent l'apprentissage seul : B0 (taux global), B1 (taux du département), B2 (taux du couple Département--Poste), avec repli sur le niveau parent si moins de 10 employés d'apprentissage. Métriques individuelles : ROC-AUC, PR-AUC \cite{saito2015}, Brier \cite{brier1950}, ECE à 10 intervalles de même largeur :
+\begin{equation}
+\mathrm{ECE}=\sum_{m=1}^{10}\frac{|B_m|}{n}\,\bigl|\bar y_m-\bar p_m\bigr|,
+\end{equation}
+où $B_m$ regroupe les employés dont $p_i$ tombe dans le $m$-ième intervalle, $\bar p_m$ est la moyenne des probabilités et $\bar y_m$ la fréquence observée. L'ECE dépend du découpage en intervalles et est biaisée à petit effectif ; nous ne la rapportons jamais seule. Par niveau $L$ : erreur de comptage moyenne $|G_L|^{-1}\sum_g|O_g-E_g|$ et $\mathrm{WAPE}_L=\sum_g|O_g-E_g|/\sum_g O_g$ lorsque $\sum_g O_g>0$ (sans cas positif, seules les erreurs absolues sont rapportées). Une bonne calibration globale n'implique pas une bonne calibration par département ou par poste. Les critères principaux, fixés à l'avance, sont la différence de Brier entre probabilités calibrées et brutes (P1) et la différence de $\mathrm{WAPE}_{L1}$ (P2) ; les autres comparaisons sont exploratoires. Les intervalles de confiance sont obtenus par bootstrap sur les employés \cite{efron1993} (2\,000 tirages), sans capter la variance d'estimation du modèle ; les p-valeurs exactes par cellule sont corrigées pour les comparaisons multiples \cite{benjamini1995}. L'ECE est aussi calculée sur 5 intervalles de même effectif.
+
+\textbf{Explicabilité.} SHAP distingue l'explication individuelle (accès restreint), la contribution moyenne signée par groupe et l'importance moyenne absolue $\frac1n\sum_i|\phi_j^{(i)}|$. Ce sont des attributions du modèle, non des effets causaux. Le modèle retenu étant linéaire, nous utilisons SHAP exact pour les modèles linéaires (perturbation interventionnelle, fond constitué des 1\,029 employés d'apprentissage), dont l'échelle est le log-odds de la sortie brute \cite{lundberg2017}. Nous vérifions l'additivité ($\phi_0+\sum_j\phi_j$ égal à la sortie brute) et la correspondance de la sigmoïde avec la probabilité brute. Comme Jia, les colonnes one-hot sont resommées par variable d'origine (30 variables). SHAP explique la sortie \emph{avant} calibration : la calibration est monotone mais ne conserve pas l'additivité en probabilité. Les contributions sont calculées sur le test uniquement.
+
+\textbf{Performance SSAS.} Nous comparons le groupe de mesures descriptif au groupe prédictif : temps de traitement complet, temps de rafraîchissement de la partition prédictive (\texttt{ProcessData} puis \texttt{ProcessIndexes}) ; un \emph{Process Add}, qui n'ajoute que les faits nouvellement disponibles \cite{msprocopt}, constitue une extension possible, et cohérence entre agrégations SQL et MDX. Le volume est multiplié par 10, 100 et 1\,000 en répliquant les employés avec de nouvelles clés. Il s'agit d'un \emph{test de charge} : ces lignes ne servent jamais à l'apprentissage ni aux résultats scientifiques.
+
+\textbf{Reproductibilité.} Les scripts \texttt{protocole\_A\_jia.py}, \texttt{protocole\_B\_xpcube.py} \texttt{protocole\_B2\_incertitude.py} et \texttt{protocole\_C\_shap.py} fixent les graines, journalisent les versions et ne lisent le test qu'aux étapes décrites ci-dessus.
+
+%=====================================================================
+\section{Résultats}\label{sec:res}
+
+Les résultats sont \emph{exploratoires} : IBM a servi à concevoir le modèle et le cube, et le test ne compte que 71 départs.
+
+\subsection{Reproduction de Jia (protocole A)}
+\begin{table*}[t]
+\centering
+\caption{Reproduction de Jia \cite{jia2026} : test de 441 employés (370 \texttt{No}, 71 \texttt{Yes}), seuil 0,5. Les valeurs de Jia (Tab.~3 de son article) sont rappelées ; $\bar p$ est la probabilité moyenne prédite, à comparer à la prévalence de 0,161. Les huit valeurs de ROC-AUC et de PR-AUC reproduites sont comprises dans les intervalles à 95\,\% publiés par Jia.}
+\label{tab:repro}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lYYYYYYY@{}}
+\toprule
+\textbf{Modèle} & \textbf{ROC-AUC (nous)} & \textbf{ROC-AUC (Jia)} & \textbf{PR-AUC (nous)} & \textbf{PR-AUC (Jia)} & \textbf{Brier (nous)} & \textbf{Brier (Jia)} & $\bar p$ \textbf{(nous)}\\
+\midrule
+XGBoost & 0,768 & 0,773 & 0,500 & 0,479 & 0,115 & 0,119 & 0,14\\
+Random Forest & 0,733 & 0,752 & 0,384 & 0,412 & 0,131 & 0,129 & 0,26\\
+LightGBM & 0,739 & 0,741 & 0,440 & 0,427 & 0,133 & 0,138 & 0,08\\
+Rég. logistique & 0,803 & 0,803 & 0,554 & 0,573 & 0,170 & 0,173 & 0,39\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Le Tableau~\ref{tab:repro} compare nos valeurs à celles de Jia. Les huit valeurs de ROC-AUC et de PR-AUC reproduites sont comprises dans ses intervalles à 95\,\% ; H0 est donc satisfaite sur ces critères. Les écarts de Brier avec ses valeurs publiées ne dépassent pas 0,005, mais Jia ne donne pas d'intervalle pour le Brier, qui n'est donc pas testé. Les probabilités moyennes prédites révèlent l'effet du rééquilibrage : 0,39 pour la régression logistique et 0,26 pour la forêt aléatoire, pour une prévalence de 0,161. Sommées dans un cube, ces probabilités donneraient environ 171 départs estimés pour 71 observés avec la régression logistique ; le Brier de 0,170 chez Jia reflète ce décalage de probabilités, qui s'explique par SMOTE. Nous n'avons pas isolé SMOTE par une expérience dédiée à ce stade ; la validation interne ci-dessous va dans le même sens.
+
+\subsection{Sélection et calibration (protocole B)}
+\begin{table}[t]
+\centering
+\caption{Validation interne (CV $5\times2$ sur l'apprentissage) : les six meilleurs candidats sur 36, classés par Brier ($\bar p$ : probabilité moyenne prédite, prévalence 0,161).}
+\label{tab:cand}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\columnwidth}{@{}lllYYYYY@{}}
+\toprule
+\textbf{Modèle} & \textbf{Déséq.} & \textbf{Proba.} & \textbf{PR} & \textbf{ROC} & \textbf{Brier} & \textbf{ECE} & $\bar p$\\
+\midrule
+Rég. logistique & aucun & isotonique & 0,631 & 0,835 & 0,092 & 0,043 & 0,164\\
+Rég. logistique & aucun & sigmoïde & 0,635 & 0,835 & 0,094 & 0,051 & 0,163\\
+Rég. logistique & poids & isotonique & 0,617 & 0,829 & 0,095 & 0,047 & 0,163\\
+Rég. logistique & aucun & brut & 0,636 & 0,834 & 0,095 & 0,060 & 0,187\\
+Rég. logistique & SMOTE & isotonique & 0,607 & 0,826 & 0,096 & 0,047 & 0,161\\
+LightGBM & aucun & isotonique & 0,610 & 0,818 & 0,096 & 0,048 & 0,163\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Sans rééquilibrage, le Brier moyen des probabilités brutes est de 0,104 contre 0,129 avec la pondération et 0,130 avec SMOTE ; les probabilités moyennes sont respectivement 0,14, 0,25 et 0,23. La calibration ramène la probabilité moyenne près de la prévalence dans tous les cas, mais ne fait pas passer le Brier des candidats rééquilibrés sous celui de la régression logistique sans rééquilibrage (Tableau~\ref{tab:cand}). La règle de sélection (8 candidats retenus à l'étape 1, 4 à l'étape 2) choisit la \textbf{régression logistique, sans traitement du déséquilibre, $C=0{,}1$, probabilités brutes}, c'est-à-dire le plus simple des candidats statistiquement équivalents. Les modèles à base d'arbres ne battent pas la régression logistique, ce qui rejoint le constat de Jia.
+
+\begin{table}[t]
+\centering
+\caption{Évaluation unique sur le test (441 employés) du modèle retenu (régression logistique, sans traitement du déséquilibre, $C=0{,}1$), probabilités brutes et calibrées en sigmoïde.}
+\label{tab:test}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lYYYYYY@{}}
+\toprule
+ & \textbf{Brier} & \textbf{ECE} & \textbf{ROC} & \textbf{PR} & $E$ & $O$\\
+\midrule
+Brutes & 0,0965 & 0,029 & 0,819 & 0,605 & 76,2 & 71\\
+Calibrées & 0,0962 & 0,033 & 0,819 & 0,603 & 68,3 & 71\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Sur le test (Tableau~\ref{tab:test}), la calibration modifie très peu le Brier (0,0965 en brut, 0,0962 calibré) et l'ECE est légèrement plus élevée après calibration (0,029 contre 0,033). H1 n'est donc pas soutenue sur ce test. Les départs estimés sont de 76,2 en brut et 68,3 calibrés, pour 71 observés.
+
+\subsection{Agrégation par cellule du cube}
+\begin{table}[t]
+\centering
+\caption{Erreur de comptage relative $\mathrm{WAPE}$ (en \%) sur le test, par niveau du cube ; dernière colonne : cellules Département--Poste de taille suffisante ($N\ge30$, $E\ge5$). Test de 71 départs : écarts non assortis d'intervalles de confiance à ce stade.}
+\label{tab:niveaux}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lYYYY@{}}
+\toprule
+\textbf{Estimation} & \textbf{L0} (1) & \textbf{L1} (3) & \textbf{L2} (11) & \textbf{Fiables L2}\\
+\midrule
+Modèle, brut & 7,3 & 10,6 & 28,3 & 4/11\\
+Modèle, calibré & 3,8 & 13,1 & 24,5 & 4/11\\
+B0 (taux global) & 0,2 & 9,2 & 38,3 & 6/11\\
+B1 (département) & 0,6 & 13,4 & 45,0 & 5/11\\
+B2 (dép.--poste) & 3,6 & 17,2 & 39,3 & 4/11\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le Tableau~\ref{tab:niveaux} montre un résultat nuancé. Au niveau global, la calibration ramène l'erreur relative de 7,3\,\% à 3,8\,\%. Au niveau Département, le modèle brut (10,6\,\%) et le modèle calibré (13,1\,\%) ne font pas mieux que le taux global B0 (9,2\,\%) : H3 n'est pas soutenue à ce niveau, comme nous l'avions envisagé. Au niveau Département--Poste, le modèle (28,3\,\% brut, 24,5\,\% calibré) est meilleur que les trois baselines (38 à 45\,\%), mais seules 4 cellules sur 11 sont assez grandes pour être jugées fiables. H2 est donc mitigée : la calibration réduit l'erreur aux niveaux L0 et L2 et l'augmente au niveau L1, sur très peu de cellules.
+
+\begin{table}[t]
+\centering
+\caption{Différences sur le test avec intervalles à 95\,\% (bootstrap de 2\,000 tirages d'employés). Aucun intervalle n'exclut zéro. Un signe négatif favorise le modèle calibré.}
+\label{tab:ic}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lYY@{}}
+\toprule
+\textbf{Différence} & \textbf{Estimation} & \textbf{IC 95\,\%}\\
+\midrule
+Brier, calibré $-$ brut & -0,0002 & [-0,0020 ; 0,0016]\\
+ECE 10 inter., calibré $-$ brut & 0,004 & [-0,016 ; 0,021]\\
+ECE 5 inter. de même effectif, calibré $-$ brut & 0,003 & [-0,017 ; 0,015]\\
+WAPE L0, calibré $-$ brut (pts) & -3,5 & [-13,6 ; 10,4]\\
+WAPE L1, calibré $-$ brut (pts) & 2,5 & [-13,4 ; 8,5]\\
+WAPE L2, calibré $-$ brut (pts) & -3,8 & [-7,6 ; 2,6]\\
+WAPE L1, calibré $-$ B0 (pts) & 3,9 & [-25,1 ; 20,8]\\
+WAPE L2, calibré $-$ B0 (pts) & -13,8 & [-31,5 ; 5,7]\\
+\bottomrule
+\end{tabularx}
+\end{table}\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_fiabilite.pdf}
+\caption{Courbes de fiabilité sur le test : 5 groupes de même effectif ; barres : intervalle normal à 95\,\% de la fréquence observée. Les deux courbes suivent la diagonale dans la limite de l'incertitude.}
+\label{fig:fiab}
+\end{figure}\textbf{Incertitude.} Le Tableau~\ref{tab:ic} donne les différences avec des intervalles à 95\,\% obtenus par bootstrap sur les employés. Aucun intervalle n'exclut zéro : l'effet de la calibration sur le Brier ($-0{,}0002$), sur l'ECE (aux deux découpages) et sur les erreurs de comptage n'est pas distinguable de zéro, et il en va de même de l'écart entre le modèle et la baseline B0 à tous les niveaux. H1 et H2 ne sont donc pas établies, et H3 n'est ni confirmée ni infirmée au niveau L2, où l'avantage du modèle sur B0 ($-13{,}8$ points de WAPE) reste incertain (intervalle de $-31{,}5$ à $+5{,}7$ points). Les courbes de fiabilité (Fig.~\ref{fig:fiab}) montrent une calibration acceptable aux deux versions, à la précision permise par 441 employés. Ces intervalles ne captent pas la variance d'estimation du modèle ni la corrélation entre employés d'une même cellule. Pour les six cellules éligibles (Tableau~\ref{tab:pval}), les p-valeurs exactes de la loi de Poisson-binomiale sont toutes supérieures à 0,05 sauf une, la cellule R\&D / Research Scientist pour les probabilités calibrées ($O=21$ observés pour $E=13{,}6$ estimés, $p=0{,}023$), qui ne résiste pas à la correction pour comparaisons multiples. Ces tests supposent l'indépendance des départs et se lisent comme exploratoires.
+
+\begin{table}[t]
+\centering
+\caption{Cellules éligibles du test ($N\ge30$, $E\ge5$, $N-E\ge5$) : départs observés $O$, estimés $E$ et p-valeur exacte (Poisson-binomiale). Après correction de Benjamini--Hochberg sur les 6 cellules, la plus petite valeur ajustée est de 0,14 (calibré) et 0,34 (brut).}
+\label{tab:pval}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\columnwidth}{@{}lYYYYYY@{}}
+\toprule
+\textbf{Cellule} & $N$ & $O$ & $E_{\text{brut}}$ & $p$ & $E_{\text{cal}}$ & $p$\\
+\midrule
+R\&D (L1) & 293 & 44 & 42,8 & 0,85 & 38,0 & 0,24\\
+Sales (L1) & 129 & 24 & 29,6 & 0,17 & 26,9 & 0,52\\
+R\&D / Lab. Technician (L2) & 77 & 14 & 18,8 & 0,17 & 16,9 & 0,43\\
+R\&D / Research Scientist (L2) & 97 & 21 & 15,4 & 0,09 & 13,6 & 0,02\\
+Sales / Sales Executive (L2) & 87 & 12 & 15,8 & 0,27 & 14,0 & 0,62\\
+Sales / Sales Rep. (L2) & 31 & 11 & 13,5 & 0,30 & 12,6 & 0,53\\
+\bottomrule
+\end{tabularx}
+\end{table} 
+
+Après rechargement, le cube du projet contient les scores du modèle retenu (protocole B) ; le Tableau~\ref{tab:cube} donne $N$, $O$, $E$, $V$ et $z$ par département pour le test. Les valeurs de $N$, $O$ et $E$ lues dans le cube déployé (jeu « Test » par défaut) coïncident avec celles du calcul Python, ce qui valide la chaîne d'alimentation de bout en bout.
+
+\begin{table}[t]
+\centering
+\caption{Test final (441 employés), scores du protocole B ; $N$, $O$ et $E$ lus dans le cube déployé et identiques au calcul Python, $V$ calculée hors du cube}
+\label{tab:cube}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}lYYYYYY@{}}
+\toprule
+\textbf{Département} & $N$ & $O$ & $E$ & $V$ & $\Delta$ & $z$\\
+\midrule
+Human Resources & 19 & 3 & 3,37 & 1,96 & $-0{,}37$ & $-0{,}26$\\
+Research \& Dev. & 293 & 44 & 38,01 & 26,08 & 5,99 & 1,17\\
+Sales & 129 & 24 & 26,92 & 15,14 & $-2{,}92$ & $-0{,}75$\\
+\midrule
+Total & 441 & 71 & 68,30 & 43,18 & 2,70 & ---\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Cohérence SQL/MDX et performance}
+Les valeurs $N$, $O$, $E$ et $V$ calculées en SQL dans l'entrepôt coïncident avec celles de Python à $10^{-8}$ près, et une requête MDX retrouve exactement les totaux SQL (scripts du dépôt du projet). Le Tableau~\ref{tab:echelle} donne les temps de traitement du cube.
+
+\begin{table}[t]
+\centering
+\caption{Temps de traitement (ms), médiane [Q1 ; Q3] sur $n$ répétitions après un traitement d'échauffement (script \texttt{16\_benchmark\_traitement\_cube.ps1}). Descriptif et prédictif : traitement complet de chaque groupe de mesures seul ; rapport : prédictif sur descriptif ; rafraîchissement : \texttt{ProcessData} puis \texttt{ProcessIndexes} de la partition prédictive. Pour $n=3$, les quartiles sont de simples repères.}
+\label{tab:echelle}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\columnwidth}{@{}lcYYcY@{}}
+\toprule
+\textbf{Lignes} & $n$ & \textbf{Descriptif} & \textbf{Prédictif} & \textbf{Rapp.} & \textbf{Rafraîch.}\\
+\midrule
+1\,470 & 10 & 251 [245 ; 255] & 233 [224 ; 264] & 0,93 & 115 [105 ; 124]\\
+14\,700 & 10 & 273 [256 ; 325] & 271 [260 ; 315] & 0,99 & 144 [133 ; 159]\\
+147\,000 & 5 & 612 [564 ; 623] & 626 [583 ; 737] & 1,02 & 499 [491 ; 625]\\
+1\,470\,000 & 3 & 3\,712 [3\,641 ; 3\,972] & 4\,425 [4\,295 ; 4\,663] & 1,19 & 4\,019 [3\,996 ; 4\,043]\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le rapport entre le traitement du groupe prédictif et celui du groupe descriptif vaut 0,93, 0,99 et 1,02 de $\times1$ à $\times100$, puis 1,19 à $\times1000$ : le surcoût reste sous le seuil $\delta=20\,\%$, mais de peu et avec seulement trois répétitions à ce volume (les écarts interquartiles des deux groupes ne se chevauchent pas, 4\,295--4\,663 contre 3\,641--3\,972 ms). H4 est donc satisfaite de $\times1$ à $\times100$ et non établie à $\times1000$. Le rafraîchissement de la partition prédictive recharge toute la partition (\texttt{ProcessData} puis \texttt{ProcessIndexes}) ; ce n'est pas un ajout incrémental d'un lot, qui n'a pas été mesuré, et son temps rejoint celui du traitement complet à $\times1000$. Les deux groupes n'ont pas la même table source, de sorte que le rapport compare deux groupes de mesures et non un cube avec et sans prédiction. \todo{fiche matérielle (processeur, mémoire, disque, versions de SQL Server et SSAS) et au moins 10 répétitions à $\times1000$}
+
+\subsection{Explicabilité}
+Les contrôles passent : l'écart d'additivité maximal est de $2\times10^{-15}$ log-odds et le fond coïncide avec la moyenne de la sortie brute sur l'apprentissage ; la table d'attribution compte 13\,230 lignes (441 employés $\times$ 30 variables). Le Tableau~\ref{tab:shapglob} donne les variables les plus importantes : \texttt{OverTime} domine (0,57 log-odds), suivie de \texttt{JobRole}, \texttt{EnvironmentSatisfaction} et \texttt{MaritalStatus}. Les contributions moyennes signées sont proches de zéro, ce qui est attendu : le test a une distribution voisine de l'apprentissage. Parmi les cinq premières variables de Jia (\texttt{EnvironmentSatisfaction}, \texttt{JobSatisfaction}, \texttt{StockOptionLevel}, \texttt{OverTime}, \texttt{MonthlyIncome}), obtenues avec un modèle d'arbres, trois figurent dans nos dix premières (\texttt{OverTime}, \texttt{EnvironmentSatisfaction}, \texttt{JobSatisfaction}). Ce recouvrement est descriptif : les modèles, les échelles et l'estimation diffèrent, et nous ne le comparons pas à un seuil de réussite.
+
+\begin{table}[t]
+\centering
+\caption{Dix variables les plus importantes pour le modèle retenu sur le test (441 employés) : importance moyenne absolue et contribution moyenne signée, en log-odds, avant calibration. SHAP exact pour un modèle linéaire.}
+\label{tab:shapglob}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}lYYl@{}}
+\toprule
+\textbf{Variable} & $\overline{|\phi|}$ & $\overline{\phi}$ & \textbf{Famille}\\
+\midrule
+\texttt{OverTime} & 0,571 & -0,050 & Conditions de travail\\
+\texttt{JobRole} & 0,491 & 0,000 & Carrière et ancienneté\\
+\texttt{EnvironmentSatisfaction} & 0,301 & -0,016 & Satisfaction et climat\\
+\texttt{MaritalStatus} & 0,294 & 0,010 & Profil\\
+\texttt{NumCompaniesWorked} & 0,293 & -0,013 & Carrière et ancienneté\\
+\texttt{YearsSinceLastPromotion} & 0,288 & -0,001 & Carrière et ancienneté\\
+\texttt{JobSatisfaction} & 0,275 & -0,021 & Satisfaction et climat\\
+\texttt{Age} & 0,256 & 0,003 & Profil\\
+\texttt{YearsInCurrentRole} & 0,242 & 0,001 & Carrière et ancienneté\\
+\texttt{BusinessTravel} & 0,236 & 0,034 & Conditions de travail\\
+\bottomrule
+\end{tabularx}
+\end{table}\begin{table}[t]
+\centering
+\caption{Contribution moyenne signée (log-odds) des cinq variables les plus importantes, par département, sur le test. Un signe positif pousse le score vers « départ ».}
+\label{tab:shapdep}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lYYY@{}}
+\toprule
+\textbf{Variable} & \textbf{HR} (19) & \textbf{R\&D} (293) & \textbf{Sales} (129)\\
+\midrule
+\texttt{OverTime} & -0,193 & -0,068 & 0,013\\
+\texttt{JobRole} & 0,346 & -0,189 & 0,379\\
+\texttt{EnvironmentSatisfaction} & -0,009 & -0,014 & -0,021\\
+\texttt{MaritalStatus} & -0,070 & 0,019 & 0,003\\
+\texttt{NumCompaniesWorked} & 0,092 & -0,003 & -0,050\\
+\bottomrule
+\end{tabularx}
+\end{table}Par département (Tableau~\ref{tab:shapdep}), la contribution moyenne de \texttt{JobRole} est de signe opposé entre R\&D ($-0{,}19$) et Sales ou HR ($+0{,}35$ à $+0{,}38$). Cette lecture est à prendre avec précaution : \texttt{JobRole} et \texttt{Department} sont fortement liés, et SHAP interventionnel suppose les variables indépendantes, ce qui répartit le crédit entre elles de façon arbitraire. La moyenne d'un groupe se lit en log-odds ; elle n'est pas la moyenne des probabilités.
+
+\todo{rapport Power BI de restitution}
+
+%=====================================================================
+\section{Discussion et limites}
+
+\textbf{Ce que montrent les résultats.} (i) Le protocole de Jia est reproductible dans ses intervalles, mais son rééquilibrage par SMOTE produit des probabilités qui ne se somment pas en nombre de départs ; pour un cube, ce n'est pas anodin. (ii) La régression logistique sans rééquilibrage est presque calibrée d'office, et la calibration n'améliore pas sensiblement le test. (iii) Un bon score global ne garantit pas de bonnes sommes par cellule : au niveau Département, un taux global fait aussi bien que le modèle. (iv) Aux niveaux fins, peu de cellules sont assez grandes pour être jugées.
+
+\textbf{Limites.} (1) Le jeu est synthétique et transversal ; les sommes $E$ ne sont pas des prévisions. (2) Le test ne compte que 71 départs : aucune des comparaisons de calibration ou de baselines n'est statistiquement établie (intervalles larges). (3) Le test est celui de Jia, dont les résultats sont publics ; nous nous interdisons de l'utiliser pour régler le modèle. (4) Les hyperparamètres sont réglés sur l'apprentissage entier avant la validation croisée interne. (5) L'indépendance des départs entre employés d'une même cellule est supposée. (6) Le dépôt de code de Jia n'a pas été examiné, donc la reproduction est compatible mais non exacte. (7) SHAP suppose les variables indépendantes, alors que \texttt{JobRole} et \texttt{Department} sont liées ; les attributions par variable corrélée sont donc à interpréter avec prudence. (8) Les attributs sensibles ne sont utilisés que pour un audit, avec accès restreint par rôles.
+
+\textbf{Conclusion.} Nous avons posé un cadre pour intégrer des probabilités d'attrition dans un cube SSAS et évaluer la fiabilité de leur agrégation : schéma en étoile, mesures additives, indicateurs par cellule, protocole sans fuite. Sur IBM, la reproduction de Jia réussit, le rééquilibrage dégrade la somme des probabilités, et la calibration n'apporte pas de gain démontrable (tous les intervalles incluent zéro), tandis que la fiabilité varie selon le niveau du cube. Une étude avec plus de départs, ou plusieurs découpages, serait nécessaire pour trancher. Le modèle étant linéaire, SHAP est exact et additif en log-odds. La mesure finale de performance et le rapport de restitution restent à intégrer.
+
+\appendix
+\section*{Annexe A --- Esquisse SQL et MDX}\label{app:sql}
+\noindent\emph{Extrait de DDL (SQL Server) ; syntaxe relue, à valider en exécution.}
+\begin{lstlisting}[language=SQL]
+CREATE TABLE dbo.DimPoste (
+  PosteKey tinyint NOT NULL PRIMARY KEY,
+  Departement nvarchar(30) NOT NULL,
+  Poste nvarchar(30) NOT NULL,
+  CONSTRAINT UQ_Poste UNIQUE (Departement, Poste));
+CREATE TABLE dbo.DimJeu (
+  JeuKey tinyint NOT NULL PRIMARY KEY,
+  Jeu nvarchar(20) NOT NULL UNIQUE);
+CREATE TABLE dbo.ModelRun (
+  ModelRunId smallint NOT NULL PRIMARY KEY,
+  Algorithme nvarchar(30) NOT NULL,
+  Calibration nvarchar(12) NOT NULL,
+  ParametresJson nvarchar(max) NOT NULL,
+  Graine int NOT NULL,
+  Versions nvarchar(max) NOT NULL,
+  EmpreinteDonnees char(64) NOT NULL,
+  DateExecution datetime2 NOT NULL);
+CREATE TABLE dbo.FactWorkforce (
+  EmployeeKey int NOT NULL PRIMARY KEY,
+  EmployeeNumber int NOT NULL UNIQUE,
+  PosteKey tinyint NOT NULL
+    REFERENCES dbo.DimPoste,
+  JeuKey tinyint NOT NULL
+    REFERENCES dbo.DimJeu,
+  Attrition bit NOT NULL,
+  Effectif tinyint NOT NULL DEFAULT 1);
+CREATE TABLE dbo.FactPrediction (
+  EmployeeKey int NOT NULL PRIMARY KEY
+    REFERENCES dbo.FactWorkforce,
+  ModelRunId smallint NOT NULL
+    REFERENCES dbo.ModelRun,
+  ScoreOrigine char(5) NOT NULL
+    CHECK (ScoreOrigine IN ('INSAMPLE','FINAL')),
+  ProbBrute decimal(10,9) NOT NULL,
+  ProbCalibree decimal(10,9) NOT NULL);
+\end{lstlisting}
+(Les autres dimensions et clés étrangères de \texttt{FactWorkforce} suivent le même modèle.) La vue exposée à SSAS joint les clés de dimension par la relation 1:1 :
+\begin{lstlisting}[language=SQL]
+CREATE VIEW dbo.vFactPrediction AS
+SELECT p.EmployeeKey, w.PosteKey, w.JeuKey,
+       p.ProbBrute, p.ProbCalibree
+FROM dbo.FactPrediction p
+JOIN dbo.FactWorkforce w
+  ON w.EmployeeKey = p.EmployeeKey;
+\end{lstlisting}
+Contrôles anti double comptage (résultats attendus : 1\,470 ; 1\,470 et 1 ; 0) :
+\begin{lstlisting}[language=SQL]
+SELECT COUNT(*) FROM dbo.FactWorkforce;
+SELECT COUNT(*), COUNT(DISTINCT ModelRunId)
+FROM dbo.FactPrediction;
+SELECT COUNT(*) FROM dbo.FactPrediction p
+JOIN dbo.FactWorkforce w
+  ON w.EmployeeKey = p.EmployeeKey
+JOIN dbo.DimJeu j ON j.JeuKey = w.JeuKey
+WHERE CASE WHEN j.Jeu = 'Test' THEN 'FINAL'
+           ELSE 'INSAMPLE' END <> p.ScoreOrigine;
+\end{lstlisting}
+\noindent\emph{Mesures calculées MDX du cube déployé (noms sans accents). Le script du cube a été déployé sans erreur et les valeurs de \texttt{Ecart O-E} par département ont été lues dans le navigateur du cube ; les requêtes de cette annexe n'ont pas été exécutées.}
+\begin{lstlisting}
+CREATE MEMBER CURRENTCUBE.[Measures].[Taux Attrition Observe]
+ AS IIF([Measures].[Effectif] = 0, NULL,
+   [Measures].[Attrition Observee]
+   / [Measures].[Effectif]),
+ FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Taux Attrition Estime]
+ AS IIF([Measures].[Effectif] = 0, NULL,
+   [Measures].[Prob Calibree]
+   / [Measures].[Effectif]),
+ FORMAT_STRING = "Percent", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Ecart O-E]
+ AS [Measures].[Attrition Observee]
+    - [Measures].[Prob Calibree],
+ FORMAT_STRING = "#,##0.00", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Effectif fiable]
+ AS IIF([Measures].[Effectif] >= 30
+   AND [Measures].[Prob Calibree] >= 5
+   AND [Measures].[Effectif]
+       - [Measures].[Prob Calibree] >= 5, 1, 0),
+ VISIBLE = 1;
+\end{lstlisting}
+Requête d'exemple (jeu Test) :
+\begin{lstlisting}
+SELECT { [Measures].[Effectif],
+  [Measures].[Attrition Observee],
+  [Measures].[Prob Calibree],
+  [Measures].[Ecart O-E] } ON COLUMNS,
+ [Dim Poste].[Departement]
+   .[Departement].Members ON ROWS
+FROM [XP Cube DW]
+WHERE ([Dim Jeu].[Jeu].[Test]);
+\end{lstlisting}
+\medskip
+\noindent\emph{Table d'attribution SHAP (syntaxe relue, non exécutée) et contrôles.}
+\begin{lstlisting}[language=SQL]
+CREATE TABLE dbo.DimFacteurRisque (
+  FacteurKey tinyint NOT NULL PRIMARY KEY,
+  Variable nvarchar(40) NOT NULL UNIQUE,
+  Famille nvarchar(40) NOT NULL);
+CREATE TABLE dbo.FactAttribution (
+  EmployeeKey int NOT NULL
+    REFERENCES dbo.FactWorkforce,
+  FacteurKey tinyint NOT NULL
+    REFERENCES dbo.DimFacteurRisque,
+  PhiLogOdds float NOT NULL,
+  AbsPhi float NOT NULL,
+  EchelleSortie nvarchar(40) NOT NULL,
+  PRIMARY KEY (EmployeeKey, FacteurKey));
+-- controle : 30 lignes par employe du test
+SELECT EmployeeKey, COUNT(*) FROM dbo.FactAttribution
+GROUP BY EmployeeKey HAVING COUNT(*) <> 30;
+\end{lstlisting}
+Mesures du groupe \texttt{Fact Attribution} : \texttt{Phi} (somme), \texttt{Phi Abs} (somme) et \texttt{Nb Lignes Attribution} (comptage). La moyenne est un ratio de sommes, calculé par la même règle que pour $R_g$ :
+\begin{lstlisting}
+CREATE MEMBER CURRENTCUBE.[Measures].[Phi moyen]
+ AS IIF([Measures].[Nb Lignes Attribution] = 0, NULL,
+   [Measures].[Phi] / [Measures].[Nb Lignes Attribution]),
+ FORMAT_STRING = "0.000", VISIBLE = 1;
+
+CREATE MEMBER CURRENTCUBE.[Measures].[Phi abs moyen]
+ AS IIF([Measures].[Nb Lignes Attribution] = 0, NULL,
+   [Measures].[Phi Abs]
+   / [Measures].[Nb Lignes Attribution]),
+ FORMAT_STRING = "0.000", VISIBLE = 1;
+\end{lstlisting}
+
+
+\begin{thebibliography}{99}
+
+\bibitem{jia2026} H. Jia, « Explainable AI for employee turnover prediction: a SHAP-based intelligent analytics approach », \textit{Scientific Reports}, vol. 16, art. 31038, 2026, doi : 10.1038/s41598-026-60901-3.
+
+\bibitem{jiazenodo} H. Jia, « Code for “Explainable AI for employee turnover prediction: a SHAP-based intelligent analytics approach” » [logiciel], Zenodo, v1, 2026, doi : 10.5281/zenodo.20825816.
+
+\bibitem{kaggleibm} P. Subhash, « IBM HR Analytics Employee Attrition \& Performance », jeu de données, Kaggle, 2017. [En ligne]. Disponible : \url{https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset} (consulté le 17 octobre 2026).
+
+\bibitem{msmeasures} Microsoft, « Measures and measure groups », Microsoft Learn, SQL Server Analysis Services, multidimensional. [En ligne]. Disponible : \url{https://learn.microsoft.com/en-us/analysis-services/multidimensional-models/measures-and-measure-groups} (consulté le 17 octobre 2026).
+
+\bibitem{mspartitions} Microsoft, « Partitions (Analysis Services -- Multidimensional Data) », Microsoft Learn. [En ligne]. Disponible : \url{https://learn.microsoft.com/en-us/analysis-services/multidimensional-models-olap-logical-cube-objects/partitions-analysis-services-multidimensional-data} (consulté le 17 octobre 2026).
+
+\bibitem{msprocopt} Microsoft, « Processing options and settings (Analysis Services) », Microsoft Learn. [En ligne]. Disponible : \url{https://learn.microsoft.com/en-us/analysis-services/multidimensional-models/processing-options-and-settings-analysis-services} (consulté le 17 octobre 2026).
+
+\bibitem{mspbi} Microsoft, « Analysis Services multidimensional data in Power BI Desktop », Microsoft Learn. [En ligne]. Disponible : \url{https://learn.microsoft.com/en-us/power-bi/connect-data/desktop-ssas-multidimensional} (consulté le 17 octobre 2026).
+
+\bibitem{niculescu2005} A. Niculescu-Mizil et R. Caruana, « Predicting good probabilities with supervised learning », in \textit{Proc. 22nd Int. Conf. on Machine Learning (ICML)}, 2005, pp. 625--632.
+
+\bibitem{naeini2015} M. P. Naeini, G. F. Cooper et M. Hauskrecht, « Obtaining well calibrated probabilities using Bayesian binning », in \textit{Proc. 29th AAAI Conf. on Artificial Intelligence}, 2015, doi : 10.1609/aaai.v29i1.9602.
+
+\bibitem{brier1950} G. W. Brier, « Verification of forecasts expressed in terms of probability », \textit{Monthly Weather Review}, vol. 78, no. 1, pp. 1--3, 1950.
+
+\bibitem{saito2015} T. Saito et M. Rehmsmeier, « The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets », \textit{PLOS ONE}, vol. 10, no. 3, e0118432, 2015.
+
+\bibitem{lundberg2017} S. M. Lundberg et S.-I. Lee, « A unified approach to interpreting model predictions », in \textit{Advances in Neural Information Processing Systems}, vol. 30, 2017, pp. 4765--4774.
+
+\bibitem{lundberg2020} S. M. Lundberg \textit{et al.}, « From local explanations to global understanding with explainable AI for trees », \textit{Nature Machine Intelligence}, vol. 2, pp. 56--67, 2020, doi : 10.1038/s42256-019-0138-9.
+
+\bibitem{brown2001} L. D. Brown, T. T. Cai et A. DasGupta, « Interval estimation for a binomial proportion », \textit{Statistical Science}, vol. 16, no. 2, pp. 101--133, 2001, doi : 10.1214/ss/1009213286.
+
+\bibitem{benjamini1995} Y. Benjamini et Y. Hochberg, « Controlling the false discovery rate: a practical and powerful approach to multiple testing », \textit{J. R. Stat. Soc. Ser. B}, vol. 57, no. 1, pp. 289--300, 1995.
+
+\bibitem{efron1993} B. Efron et R. J. Tibshirani, \textit{An Introduction to the Bootstrap}. New York : Chapman \& Hall, 1993.
+
+\bibitem{hastie2009} T. Hastie, R. Tibshirani et J. Friedman, \textit{The Elements of Statistical Learning}, 2\textsuperscript{e} éd. New York : Springer, 2009.
+
+
+\bibitem{akasheh2024} M. Al Akasheh, E. F. Malik, O. Hujran et N. Zaki, « A decade of research on machine learning techniques for predicting employee turnover: a systematic literature review », \textit{Expert Systems with Applications}, vol. 238, 121794, 2024, doi : 10.1016/j.eswa.2023.121794.
+
+\bibitem{alali2026} AL-Ali \textit{et al.}, « Integrating machine learning and explainable AI for employee attrition prediction in HR analytics », \textit{Scientific Reports}, vol. 16, art. 6344, 2026, doi : 10.1038/s41598-026-36424-2.
+
+\bibitem{ma2024} Ma \textit{et al.}, « Can large language model predict employee attrition? », arXiv:2411.01353, 2024.
+
+\bibitem{chen2016} T. Chen et C. Guestrin, « XGBoost: a scalable tree boosting system », in \textit{Proc. 22nd ACM SIGKDD Int. Conf. on Knowledge Discovery and Data Mining}, 2016, pp. 785--794, doi : 10.1145/2939672.2939785.
+
+\bibitem{breiman2001} L. Breiman, « Random forests », \textit{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001, doi : 10.1023/A:1010933404324.
+
+\bibitem{ke2017} G. Ke \textit{et al.}, « LightGBM: a highly efficient gradient boosting decision tree », in \textit{Advances in Neural Information Processing Systems}, vol. 30, 2017, pp. 3146--3154.
+
+\bibitem{chawla2002} N. V. Chawla, K. W. Bowyer, L. O. Hall et W. P. Kegelmeyer, « SMOTE: synthetic minority over-sampling technique », \textit{J. Artificial Intelligence Research}, vol. 16, pp. 321--357, 2002, doi : 10.1613/jair.953.
+
+\bibitem{lemaitre2017} G. Lemaître, F. Nogueira et C. K. Aridas, « Imbalanced-learn: a Python toolbox to tackle the curse of imbalanced datasets in machine learning », \textit{J. Machine Learning Research}, vol. 18, no. 17, pp. 1--5, 2017.
+
+\bibitem{kimball2013} R. Kimball et M. Ross, \textit{The Data Warehouse Toolkit}, 3\textsuperscript{e} éd. Hoboken, NJ : Wiley, 2013.
+
+\end{thebibliography}
+
+\end{document}

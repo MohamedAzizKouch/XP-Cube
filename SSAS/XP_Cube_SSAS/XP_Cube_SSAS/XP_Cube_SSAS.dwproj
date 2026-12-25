@@ -43,6 +43,10 @@
       <Name>Dim Jeu 1.dim</Name>
       <FullPath>Dim Jeu 1.dim</FullPath>
     </ProjectItem>
+    <ProjectItem>
+      <Name>Dim Facteur Risque.dim</Name>
+      <FullPath>Dim Facteur Risque.dim</FullPath>
+    </ProjectItem>
   </Dimensions>
   <DataSources>
     <ProjectItem>

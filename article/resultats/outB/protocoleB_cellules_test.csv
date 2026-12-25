@@ -1,0 +1,76 @@
+niveau,cellule,politique,N,O,E,V,delta,fiable,z
+L0,(),brut,441,71,76.1724301604756,46.32388817568854,-5.172430160475599,True,-0.7599624481769993
+L0,(),cal,441,71,68.30403282955047,43.180276478269406,2.695967170449535,True,0.41027201085563075
+L0,(),B0,441,71,71.14285714285717,,-0.14285714285716722,True,
+L0,(),B1,441,71,70.59571307628505,,0.4042869237149489,True,
+L0,(),B2,441,71,73.56837000631344,,-2.568370006313444,True,
+L1_Departement,"('Human Resources',)",brut,19,3,3.733198884365108,2.0877567409631297,-0.733198884365108,False,-0.5074366697381228
+L1_Departement,"('Human Resources',)",cal,19,3,3.370100585033863,1.9592618581279517,-0.370100585033863,False,-0.2644073537277439
+L1_Departement,"('Human Resources',)",B0,19,3,3.0651117589893104,,-0.06511175898931043,False,
+L1_Departement,"('Human Resources',)",B1,19,3,3.8863636363636367,,-0.8863636363636367,False,
+L1_Departement,"('Human Resources',)",B2,19,3,4.466830466830467,,-1.4668304668304666,False,
+L1_Departement,"('Research & Development',)",brut,293,44,42.82535954822197,28.315454847490514,1.174640451778032,True,0.220746172260063
+L1_Departement,"('Research & Development',)",cal,293,44,38.012286644867444,26.084740855062684,5.987713355132556,True,1.1723782108874041
+L1_Departement,"('Research & Development',)",B0,293,44,47.26724975704568,,-3.2672497570456827,True,
+L1_Departement,"('Research & Development',)",B1,293,44,39.037425149700596,,4.962574850299404,True,
+L1_Departement,"('Research & Development',)",B2,293,44,39.18232486294612,,4.817675137053882,True,
+L1_Departement,"('Sales',)",brut,129,24,29.61387172788853,15.920676587234883,-5.6138717278885295,True,-1.406959917361299
+L1_Departement,"('Sales',)",cal,129,24,26.92164559964916,15.13627376507877,-2.9216455996491604,True,-0.7509621480753317
+L1_Departement,"('Sales',)",B0,129,24,20.81049562682216,,3.18950437317784,True,
+L1_Departement,"('Sales',)",B1,129,24,27.671924290220822,,-3.6719242902208222,True,
+L1_Departement,"('Sales',)",B2,129,24,29.919214676536853,,-5.919214676536853,True,
+L2_Departement_Poste,"('Human Resources', 'Human Resources')",brut,15,3,3.4720108623750896,1.8537757203670784,-0.4720108623750896,False,-0.3466756977230376
+L2_Departement_Poste,"('Human Resources', 'Human Resources')",cal,15,3,3.1426739875655123,1.75225687327733,-0.1426739875655123,False,-0.10778191939955836
+L2_Departement_Poste,"('Human Resources', 'Human Resources')",B0,15,3,2.4198250728862982,,0.5801749271137018,False,
+L2_Departement_Poste,"('Human Resources', 'Human Resources')",B1,15,3,3.0681818181818183,,-0.06818181818181834,False,
+L2_Departement_Poste,"('Human Resources', 'Human Resources')",B2,15,3,3.64864864864865,,-0.64864864864865,False,
+L2_Departement_Poste,"('Human Resources', 'Manager')",brut,4,0,0.2611880219900185,0.23398102059605133,-0.2611880219900185,False,-0.5399616812925075
+L2_Departement_Poste,"('Human Resources', 'Manager')",cal,4,0,0.2274265974683505,0.20700498485062166,-0.2274265974683505,False,-0.49986283967499534
+L2_Departement_Poste,"('Human Resources', 'Manager')",B0,4,0,0.6452866861030127,,-0.6452866861030127,False,
+L2_Departement_Poste,"('Human Resources', 'Manager')",B1,4,0,0.8181818181818182,,-0.8181818181818182,False,
+L2_Departement_Poste,"('Human Resources', 'Manager')",B2,4,0,0.8181818181818182,,-0.8181818181818182,False,
+L2_Departement_Poste,"('Research & Development', 'Healthcare Representative')",brut,36,4,3.1802087564193786,2.618050975445744,0.8197912435806214,False,0.506657208532802
+L2_Departement_Poste,"('Research & Development', 'Healthcare Representative')",cal,36,4,2.7747257638873295,2.348435000293395,1.2252742361126705,False,0.7995470578536921
+L2_Departement_Poste,"('Research & Development', 'Healthcare Representative')",B0,36,4,5.807580174927114,,-1.8075801749271143,True,
+L2_Departement_Poste,"('Research & Development', 'Healthcare Representative')",B1,36,4,4.796407185628744,,-0.7964071856287438,False,
+L2_Departement_Poste,"('Research & Development', 'Healthcare Representative')",B2,36,4,1.8947368421052628,,2.105263157894737,False,
+L2_Departement_Poste,"('Research & Development', 'Laboratory Technician')",brut,77,14,18.812628462646458,10.786720153888924,-4.812628462646458,True,-1.4653373832933916
+L2_Departement_Poste,"('Research & Development', 'Laboratory Technician')",cal,77,14,16.887696538251053,10.150885408548724,-2.8876965382510527,True,-0.906357618604974
+L2_Departement_Poste,"('Research & Development', 'Laboratory Technician')",B0,77,14,12.421768707482995,,1.578231292517005,True,
+L2_Departement_Poste,"('Research & Development', 'Laboratory Technician')",B1,77,14,10.25898203592814,,3.74101796407186,True,
+L2_Departement_Poste,"('Research & Development', 'Laboratory Technician')",B2,77,14,20.307692307692303,,-6.307692307692303,True,
+L2_Departement_Poste,"('Research & Development', 'Manager')",brut,13,0,0.5237560985267956,0.46394813591375444,-0.5237560985267956,False,-0.7689434038010118
+L2_Departement_Poste,"('Research & Development', 'Manager')",cal,13,0,0.43876142856720746,0.3980632448048557,-0.43876142856720746,False,-0.6954283678722954
+L2_Departement_Poste,"('Research & Development', 'Manager')",B0,13,0,2.0971817298347917,,-2.0971817298347917,False,
+L2_Departement_Poste,"('Research & Development', 'Manager')",B1,13,0,1.732035928143712,,-1.732035928143712,False,
+L2_Departement_Poste,"('Research & Development', 'Manager')",B2,13,0,0.9512195121951217,,-0.9512195121951217,False,
+L2_Departement_Poste,"('Research & Development', 'Manufacturing Director')",brut,44,4,4.24470634496096,3.4188525751763152,-0.2447063449609601,False,-0.132344239693079
+L2_Departement_Poste,"('Research & Development', 'Manufacturing Director')",cal,44,4,3.6769286619907255,3.043630124703408,0.32307133800927446,False,0.18518358753251277
+L2_Departement_Poste,"('Research & Development', 'Manufacturing Director')",B0,44,4,7.09815354713314,,-3.0981535471331396,True,
+L2_Departement_Poste,"('Research & Development', 'Manufacturing Director')",B1,44,4,5.862275449101798,,-1.8622754491017979,True,
+L2_Departement_Poste,"('Research & Development', 'Manufacturing Director')",B2,44,4,2.613861386138614,,1.386138613861386,False,
+L2_Departement_Poste,"('Research & Development', 'Research Director')",brut,26,1,0.7002232854668804,0.6532948238084155,0.2997767145331196,False,0.37088843118267467
+L2_Departement_Poste,"('Research & Development', 'Research Director')",cal,26,1,0.6209925684400173,0.5846339041088628,0.37900743155998273,False,0.495684943091529
+L2_Departement_Poste,"('Research & Development', 'Research Director')",B0,26,1,4.1943634596695825,,-3.1943634596695825,False,
+L2_Departement_Poste,"('Research & Development', 'Research Director')",B1,26,1,3.4640718562874246,,-2.4640718562874246,False,
+L2_Departement_Poste,"('Research & Development', 'Research Director')",B2,26,1,0.4814814814814814,,0.5185185185185186,False,
+L2_Departement_Poste,"('Research & Development', 'Research Scientist')",brut,97,21,15.363836600201495,10.374588183257366,5.636163399798505,True,1.749839202974026
+L2_Departement_Poste,"('Research & Development', 'Research Scientist')",cal,97,21,13.613181683731112,9.559093172603434,7.386818316268888,True,2.3891810972836036
+L2_Departement_Poste,"('Research & Development', 'Research Scientist')",B0,97,21,15.64820213799806,,5.3517978620019395,True,
+L2_Departement_Poste,"('Research & Development', 'Research Scientist')",B1,97,21,12.923652694610775,,8.076347305389225,True,
+L2_Departement_Poste,"('Research & Development', 'Research Scientist')",B2,97,21,12.933333333333332,,8.066666666666668,True,
+L2_Departement_Poste,"('Sales', 'Manager')",brut,11,1,0.29468626287846333,0.2710613105866089,0.7053137371215367,False,1.3547169841296693
+L2_Departement_Poste,"('Sales', 'Manager')",cal,11,1,0.27469645771648327,0.2561519964717831,0.7253035422835168,False,1.4330816197776461
+L2_Departement_Poste,"('Sales', 'Manager')",B0,11,1,1.7745383867832851,,-0.7745383867832851,False,
+L2_Departement_Poste,"('Sales', 'Manager')",B1,11,1,2.359621451104101,,-1.359621451104101,False,
+L2_Departement_Poste,"('Sales', 'Manager')",B2,11,1,0.423076923076923,,0.576923076923077,False,
+L2_Departement_Poste,"('Sales', 'Sales Executive')",brut,87,12,15.769840328802939,10.009798087263716,-3.769840328802939,True,-1.1915445854452817
+L2_Departement_Poste,"('Sales', 'Sales Executive')",cal,87,12,14.034342605997939,9.305781958159358,-2.0343426059979386,True,-0.6668799471922808
+L2_Departement_Poste,"('Sales', 'Sales Executive')",B0,87,12,14.034985422740528,,-2.0349854227405277,True,
+L2_Departement_Poste,"('Sales', 'Sales Executive')",B1,87,12,18.662460567823334,,-6.662460567823334,True,
+L2_Departement_Poste,"('Sales', 'Sales Executive')",B2,87,12,16.380753138075317,,-4.380753138075317,True,
+L2_Departement_Poste,"('Sales', 'Sales Representative')",brut,31,11,13.549345136207123,5.6398171893845594,-2.5493451362071227,True,-1.0734853496637902
+L2_Departement_Poste,"('Sales', 'Sales Representative')",cal,31,11,12.612606535934738,5.574339810447626,-1.612606535934738,True,-0.6830172872026712
+L2_Departement_Poste,"('Sales', 'Sales Representative')",B0,31,11,5.000971817298349,,5.999028182701651,True,
+L2_Departement_Poste,"('Sales', 'Sales Representative')",B1,31,11,6.6498422712933785,,4.3501577287066215,True,
+L2_Departement_Poste,"('Sales', 'Sales Representative')",B2,31,11,13.115384615384617,,-2.1153846153846168,True,

@@ -1,0 +1,10 @@
+{
+  "base_log_odds": -2.1203772592614816,
+  "base_proba": 0.10713197850949945,
+  "erreur_additivite_max": 2.220446049250313e-15,
+  "ecart_base_vs_moyenne_apprentissage": 0.0,
+  "erreur_sigmoide_max": 5.551115123125783e-17,
+  "n_employes": 441,
+  "n_variables": 30,
+  "shap": "0.54.1"
+}
